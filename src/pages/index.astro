@@ -4,14 +4,14 @@ import SaveCard from '../components/SaveCard.astro';
 import { SAVES, TOPICS, TOPIC_ORDER } from '../data/saves';
 const count = (t: string) => SAVES.filter((s) => s.topics.includes(t)).length;
 ---
-<Base title="Index" active="Index">
+<Base title="Index" active="Index" desc="A public notebook of well-made interface details, and why they work.">
   <div class="hero">
     <h1>Well-made things, and <em>why</em> they’re great.</h1>
     <p class="lede">I train my eye here. Each save is taken apart: how it works, the color, the motion, what I’d steal.</p>
   </div>
   <div class="chips" role="group" aria-label="Topics">
-    <button class="chipb on" data-t="all">All<sup>{SAVES.length}</sup></button>
-    {TOPIC_ORDER.map((t) => <button class="chipb" data-t={t}>{TOPICS[t][0]}<sup>{count(t)}</sup></button>)}
+    <button type="button" class="chipb on" data-t="all" aria-pressed="true">All<sup>{SAVES.length}</sup></button>
+    {TOPIC_ORDER.map((t) => <button type="button" class="chipb" data-t={t} aria-pressed="false">{TOPICS[t][0]}<sup>{count(t)}</sup></button>)}
   </div>
   <div class="save-grid" id="grid">
     {SAVES.map((s) => <SaveCard save={s} />)}
@@ -19,7 +19,10 @@ const count = (t: string) => SAVES.filter((s) => s.topics.includes(t)).length;
   <script>
     document.querySelectorAll('.chipb').forEach((b) => {
       b.addEventListener('click', () => {
-        document.querySelectorAll('.chipb').forEach((x) => x.classList.toggle('on', x === b));
+        document.querySelectorAll('.chipb').forEach((x) => {
+          x.classList.toggle('on', x === b);
+          x.setAttribute('aria-pressed', String(x === b));
+        });
         const t = (b as HTMLElement).dataset.t;
         document.querySelectorAll('.save-card').forEach((c) => {
           const tags = ((c as HTMLElement).dataset.tags ?? '').split(' ');

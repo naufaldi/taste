@@ -12,24 +12,48 @@ const nav: [string, string][] = [
   ['Notes', '/notes'],
   ['About', '/about'],
 ];
+const site = Astro.site ?? new URL('https://taste.naufaldi.com');
+const canonical = new URL(Astro.url.pathname, site).toString();
+const ogImage = new URL('/og.png', site).toString();
 ---
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#FAFAF9" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="preload" href="/fonts/manrope-latin-variable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/source-code-pro-latin-variable.woff2" as="font" type="font/woff2" crossorigin />
     <meta name="description" content={desc} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={`${title} · taste`} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={`${title} · taste`} />
+    <meta name="twitter:description" content={desc} />
+    <meta name="twitter:image" content={ogImage} />
     <title>{title} · taste</title>
   </head>
   <body>
+    <a class="skip-link" href="#main">Skip to content</a>
     <div class="site-shell">
       <header class="site-header">
         <a class="logo" href="/">taste <span>/ naufaldi</span></a>
-        <nav class="site-nav">
-          {nav.map(([n, h]) => <a href={h} class={n === active ? 'on' : ''}>{n}</a>)}
+        <nav class="site-nav" aria-label="Primary">
+          {nav.map(([n, h]) => <a href={h} class={n === active ? 'on' : ''} aria-current={n === active ? 'page' : undefined}>{n}</a>)}
         </nav>
       </header>
-      <slot />
+      <main id="main">
+        <slot />
+      </main>
       <footer class="site-footer">
         <span>taste.naufaldi.com</span>
         <a href="https://naufaldi.com/blogs" rel="noopener">skills (from blogs) ↗</a>

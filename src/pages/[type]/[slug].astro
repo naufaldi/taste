@@ -17,7 +17,7 @@ const prev = SAVES[(i - 1 + SAVES.length) % SAVES.length];
 const next = SAVES[(i + 1) % SAVES.length];
 const tcls: Record<string, string> = { component: 't-piece', blog: 't-read', website: 't-web', color: 't-color', source: 't-source' };
 ---
-<Base title={save.title} active="Index">
+<Base title={save.title} active="Index" desc={save.why}>
   <div class="page4">
     <nav class="toc" aria-label="Sections">
       <a class="back" href="/">← Index</a>
@@ -30,7 +30,7 @@ const tcls: Record<string, string> = { component: 't-piece', blog: 't-read', web
     <article>
       <div class="dhead">
         <span class={`type-label ${tcls[save.type]}`}>{save.sub}</span>
-        <h2>{save.title}</h2>
+        <h1>{save.title}</h1>
         <p>{save.why}</p>
         {save.source && <a class="src" href={save.source} target="_blank" rel="noopener">source ↗</a>}
         <div class="tagrow">
@@ -39,10 +39,10 @@ const tcls: Record<string, string> = { component: 't-piece', blog: 't-read', web
       </div>
       {save.sections.map((s, j) => (
         <section class={`sec4${s.key === 'skill' ? ' skillsec' : ''}`} id={`sec-${j}`}>
-          <h3>
+          <h2>
             <span class="n">{s.key === 'skill' ? '→' : String(j + 1).padStart(2, '0')}</span>
             {s.key === 'skill' ? 'Use it as a skill (optional)' : s.title}
-          </h3>
+          </h2>
           {s.demoFirst !== false && s.demo === 'ledger' && <LedgerDemo client:load />}
           {s.demoFirst !== false && s.demo === 'animtips' && <AnimTipsDemo />}
           {s.demoFirst !== false && s.demo === 'palette' && <PaletteTable />}

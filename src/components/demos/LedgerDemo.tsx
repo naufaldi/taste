@@ -10,6 +10,7 @@ const ROWS: [string, string, string, string, boolean][] = [
 ];
 
 const DEPS: Record<number, number[]> = { 4: [0, 1, 2, 3], 3: [0], 2: [], 1: [], 0: [] };
+const iconInk = (color: string) => (color.toLowerCase() === '#ff7a59' ? '#08090a' : '#fff');
 
 export default function LedgerDemo() {
   const [undone, setUndone] = useState<Set<number>>(new Set());
@@ -40,7 +41,7 @@ export default function LedgerDemo() {
               key={n}
               className={`lrow${hi ? (irr ? ' irr' : ' dep') : ''}${undone.has(n) ? ' undone' : ''}`}
             >
-              <div className="ic" style={{ background: c }}>{i}</div>
+              <div className="ic" style={{ background: c, color: iconInk(c) }} aria-hidden="true">{i}</div>
               <div>
                 <b style={{ fontWeight: 500 }}>{t}</b>
                 <span className="tagx">can’t undo</span>
@@ -50,6 +51,7 @@ export default function LedgerDemo() {
                 variant="ghost"
                 size="sm"
                 className="ub"
+                type="button"
                 onClick={() => { if (!irr) toggle(n); }}
                 title={irr ? 'Can’t be taken back' : undefined}
                 onMouseEnter={() => setHover(n)}
@@ -76,7 +78,7 @@ export default function LedgerDemo() {
       <div className="speedrow">
         <span className="mono mute">speed</span>
         {[1, 4].map((v) => (
-          <button key={v} className={`tbtn${slow === v ? ' on' : ''}`} onClick={() => setSlow(v)}>
+          <button key={v} type="button" aria-pressed={slow === v} className={`tbtn${slow === v ? ' on' : ''}`} onClick={() => setSlow(v)}>
             {v === 1 ? '1×' : '0.25×'}
           </button>
         ))}

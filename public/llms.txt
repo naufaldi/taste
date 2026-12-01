@@ -1,0 +1,12 @@
+# taste
+
+A public notebook of well-made interface details, and why they work.
+
+## Routes
+
+- / — the save archive
+- /topics — topics and what they teach
+- /notes — longer notes connecting several saves
+- /about — why the site exists
+
+Save detail pages live under /component, /blog, /color, /website, and /source.

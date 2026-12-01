@@ -25,7 +25,8 @@ Ink blue is used sparingly for the emphasized word in the hero, selected navigat
 - Images are local thumbs or recreated demos; no stock imagery.
 - Internal links use normal archive navigation. External source links use `↗`.
 
-## Known gaps
+## Production surface
 
-- No social-card image generation yet.
-- No `robots.txt`, sitemap, manifest or `llms.txt` yet.
+- Social preview: `/og.png`, 1200×630, paper background, ink-blue accent.
+- Discovery files: `/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest`, `/llms.txt`.
+- Icons: SVG favicon, PNG Apple touch icon, 192px and 512px manifest icons.
