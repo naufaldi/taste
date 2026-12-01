@@ -78,6 +78,7 @@
   --font-heading: var(--font-body);
   --font-sans: var(--font-body);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --z-dialog: 200;
   --raised: 0 0 0 1px var(--color-line);
   --raised-hover: 0 0 0 1px var(--color-line-control);
   --background: var(--color-page);

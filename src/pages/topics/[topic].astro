@@ -1,41 +1,56 @@
 ---
 import Base from '../../layouts/Base.astro';
-import SaveCard from '../../components/SaveCard.astro';
-import { SAVES, TOPICS, TOPIC_ORDER, LEARNINGS } from '../../data/saves';
+import TopicArchive from '../../components/topics/TopicArchive';
+import { SAVES, TOPICS, TOPIC_ORDER, LEARNINGS, LINEAR_TOKENS } from '../../data/saves';
+import '../../styles/topic-archive.css';
 
 export function getStaticPaths() {
   return TOPIC_ORDER.map((t) => ({ params: { topic: t } }));
 }
 const { topic } = Astro.params;
 const L = LEARNINGS[topic] ?? [];
-const ids = SAVES.filter((s) => s.topics.includes(topic));
 const titleOf = (slug: string) => SAVES.find((s) => s.slug === slug)?.title ?? slug;
+const directSaves = SAVES.filter((s) => s.topics.includes(topic));
+const evidenceSlugs = [...new Set([
+  ...directSaves.map((save) => save.slug),
+  ...L.map(([, , sourceSlug]) => sourceSlug),
+])];
+const evidenceSaves = evidenceSlugs
+  .map((slug) => SAVES.find((save) => save.slug === slug))
+  .filter((save): save is (typeof SAVES)[number] => Boolean(save));
+const archiveSaves = evidenceSaves.map((save) => ({
+  slug: save.slug,
+  type: save.type,
+  sub: save.sub,
+  title: save.title,
+  source: save.source,
+  thumb: save.thumb,
+  palette: save.palette,
+  why: save.why,
+  topics: save.topics,
+  topicLabels: save.topics.map((t) => TOPICS[t][0]),
+  hasSkill: save.sections.some((section) => section.key === 'skill'),
+  relationship: (save.topics.includes(topic) ? 'topic' : 'proof') as 'topic' | 'proof',
+}));
+const learnings = L.map(([title, detail, sourceSlug]) => ({
+  title,
+  detail,
+  sourceSlug,
+  sourceTitle: titleOf(sourceSlug),
+}));
+const paletteTokens = LINEAR_TOKENS.map(([token, color, share]) => ({ token, color, share }));
 ---
 <Base title={TOPICS[topic][0]} active="Topics" desc={TOPICS[topic][1]}>
-  <a class="mono mute" href="/topics" style="display:flex;align-items:center;min-height:44px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">← Topics</a>
+  <a class="topic-back" href="/topics">← Topics</a>
   <div class="hero">
     <h1>{TOPICS[topic][0]}</h1>
     <p class="lede">{TOPICS[topic][1]}</p>
   </div>
-  <section class="sec4">
-    <h2><span class="n">01</span>What I’ve learned<span class="draft-badge">draft, in my words</span></h2>
-    {L.length ? (
-      <ol class="learn">
-        {L.map(([b, p, slug]) => (
-          <li>
-            <div><b>{b}</b><p>{p}</p></div>
-            <a class="from ul" href={`/${slug}`}>from {titleOf(slug)}</a>
-          </li>
-        ))}
-      </ol>
-    ) : (
-      <p class="todo">Nothing written yet. Add a learning when a save teaches you something.</p>
-    )}
-  </section>
-  <section class="sec4">
-    <h2><span class="n">02</span>Saves<span class="mono mute" style="margin-left:auto">{ids.length}</span></h2>
-    <div class="save-grid save-grid--flat" style="margin-top:20px">
-      {ids.map((s) => <SaveCard save={s} />)}
-    </div>
-  </section>
+  <TopicArchive
+    client:load
+    topicName={TOPICS[topic][0]}
+    saves={archiveSaves}
+    learnings={learnings}
+    paletteTokens={paletteTokens}
+  />
 </Base>
