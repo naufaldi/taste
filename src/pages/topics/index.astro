@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import Thumb from '../../components/Thumb.astro';
+import { SAVES, TOPICS, TOPIC_ORDER, LEARNINGS } from '../../data/saves';
+const count = (t: string) => SAVES.filter((s) => s.topics.includes(t)).length;
+---
+<Base title="Topics" active="Topics">
+  <div class="hero">
+    <h1>Topics</h1>
+    <p class="lede">What I’m training my eye on. Each topic collects what I’ve learned, in my own words, and the saves it came from.</p>
+  </div>
+  <div class="tops">
+    {TOPIC_ORDER.map((t, i) => {
+      const saves = SAVES.filter((s) => s.topics.includes(t));
+      return (
+        <a class="trow" href={`/topics/${t}`}>
+          <span class="n">{String(i + 1).padStart(2, '0')}</span>
+          <div>
+            <b>{TOPICS[t][0]}</b>
+            <span class="cnt">
+              {count(t)} saves · {LEARNINGS[t] ? `${LEARNINGS[t].length} learnings` : 'no learnings yet'}
+            </span>
+          </div>
+          <p>{TOPICS[t][1]}</p>
+          <div class="strip">
+            {saves.slice(0, 4).map((s) => <div><Thumb thumb={s.thumb} palette={s.palette} /></div>)}
+          </div>
+        </a>
+      );
+    })}
+  </div>
+  <p class="topic-later">Later: Shaders · AI and Loading States · Data Viz · Illustration · Navigation · Forms · Empty and Error States · Iconography · Dark Mode · Landing Hero · Cursor and Hover · 3D. Each gets added once it has 3 saves.</p>
+</Base>

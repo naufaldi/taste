@@ -1,0 +1,12 @@
+---
+import { LINEAR_TOKENS } from '../data/saves';
+interface Props { thumb?: string; palette?: boolean }
+const { thumb, palette } = Astro.props;
+---
+{palette ? (
+  <div class="palthumb">
+    {LINEAR_TOKENS.map(([, h, s]) => <i style={`background:${h};flex:${Math.max(s, 1)}`} />)}
+  </div>
+) : thumb ? (
+  <img src={thumb} alt="" loading="lazy" />
+) : null}
