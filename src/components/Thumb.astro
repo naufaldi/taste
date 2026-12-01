@@ -1,21 +1,9 @@
 ---
 import { LINEAR_TOKENS } from '../data/saves';
+import { thumbSizeFor } from '../data/thumbs';
 interface Props { thumb?: string; palette?: boolean }
 const { thumb, palette } = Astro.props;
-const dimensions: Record<string, [number, number]> = {
-  '/thumbs/t_60fps.jpg': [640, 336],
-  '/thumbs/t_emil7.jpg': [640, 360],
-  '/thumbs/t_emilsite.jpg': [640, 498],
-  '/thumbs/t_emiltaste.jpg': [640, 360],
-  '/thumbs/t_fontinlogo.jpg': [640, 383],
-  '/thumbs/t_inspora.jpg': [640, 336],
-  '/thumbs/t_landdding.jpg': [640, 336],
-  '/thumbs/t_ledger.jpg': [640, 423],
-  '/thumbs/t_linear.jpg': [640, 400],
-  '/thumbs/t_motionsites.jpg': [640, 336],
-  '/thumbs/t_recent.jpg': [640, 336],
-};
-const [width, height] = thumb ? (dimensions[thumb] ?? [640, 360]) : [640, 360];
+const [width, height] = thumbSizeFor(thumb);
 ---
 {palette ? (
   <div class="palthumb">
