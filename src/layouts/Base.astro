@@ -18,11 +18,8 @@ const nav: [string, string][] = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap" rel="stylesheet" />
     <meta name="description" content={desc} />
-    <title>{title} — taste.naufaldi.com</title>
+    <title>{title} · taste</title>
   </head>
   <body>
     <div class="site-shell">
@@ -35,7 +32,7 @@ const nav: [string, string][] = [
       <slot />
       <footer class="site-footer">
         <span>taste.naufaldi.com</span>
-        <span>skills (from blogs) ↗</span>
+        <a href="https://naufaldi.com/blogs" rel="noopener">skills (from blogs) ↗</a>
       </footer>
     </div>
   </body>
