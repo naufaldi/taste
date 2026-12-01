@@ -1,12 +1,23 @@
 ## Development
 
-When starting the dev server, use background mode:
+Package manager: npm. Do not mix Bun, yarn, or pnpm; `package-lock.json` is the lockfile.
+
+Commands:
+
+- `npm install`: install dependencies
+- `npm run dev`: start the Astro dev server
+- `npm run build`: production build and the local gate before merge
+- `npm run preview`: preview the production build
+
+When starting the dev server for agent verification, use background mode when available:
 
 ```
-astro dev --background
+npm run dev -- --host 127.0.0.1
 ```
 
-Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
+## House style
+
+`docs/style/` (`ui.md`, `writing.md`, `code.md`, `git.md`) is the shared house style. Copy changes to those files across every repo; site-only rules go in `docs/site-contract.md` and implementation decisions in `design.md`.
 
 ## Documentation
 
@@ -19,4 +30,3 @@ Consult these guides before working on related tasks:
 - [Using React, Vue, Svelte, or other framework components](https://docs.astro.build/en/guides/framework-components/)
 - [Adding or managing content](https://docs.astro.build/en/guides/content-collections/)
 - [Adding styles or using Tailwind](https://docs.astro.build/en/guides/styling/)
-- [Supporting multiple languages](https://docs.astro.build/en/guides/internationalization/)
