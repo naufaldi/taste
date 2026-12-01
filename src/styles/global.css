@@ -234,8 +234,8 @@
 
 /* save page */
 .page4 { display: grid; grid-template-columns: 180px minmax(0, 640px); gap: 64px; padding: 10px 0 60px; }
-@media (max-width: 800px) { .page4 { grid-template-columns: 1fr; } .toc { display: none; } }
 .toc { position: sticky; top: 24px; align-self: start; font-size: 14px; display: flex; flex-direction: column; gap: 2px; }
+@media (max-width: 800px) { .page4 { grid-template-columns: 1fr; } .toc { display: none; } }
 .toc a { padding: 5px 0; color: var(--mute2); transition: color 150ms ease-out; }
 .toc a.on { color: var(--ink); }
 .toc .back { margin-bottom: 18px; font-family: var(--font-mono); font-size: 12px; }
