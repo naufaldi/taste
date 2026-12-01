@@ -1,0 +1,42 @@
+---
+import '../styles/global.css';
+interface Props {
+  title: string;
+  active?: string;
+  desc?: string;
+}
+const { title, active = '', desc = 'A public notebook of well-made things, and why they’re great.' } = Astro.props;
+const nav: [string, string][] = [
+  ['Index', '/'],
+  ['Topics', '/topics'],
+  ['Notes', '/notes'],
+  ['About', '/about'],
+];
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap" rel="stylesheet" />
+    <meta name="description" content={desc} />
+    <title>{title} — taste.naufaldi.com</title>
+  </head>
+  <body>
+    <div class="site-shell">
+      <header class="site-header">
+        <a class="logo" href="/">taste <span>/ naufaldi</span></a>
+        <nav class="site-nav">
+          {nav.map(([n, h]) => <a href={h} class={n === active ? 'on' : ''}>{n}</a>)}
+        </nav>
+      </header>
+      <slot />
+      <footer class="site-footer">
+        <span>taste.naufaldi.com</span>
+        <span>skills (from blogs) ↗</span>
+      </footer>
+    </div>
+  </body>
+</html>

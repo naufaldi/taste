@@ -1,0 +1,47 @@
+---
+import { Button } from '@/components/ui/button';
+---
+<div class="box">
+  <div class="demo2">
+    <div>
+      <span class="mono mute">no scale</span>
+      <Button>Press me</Button>
+    </div>
+    <div>
+      <span class="mono mute">scale(.97) on :active</span>
+      <Button className="pressable">Press me</Button>
+    </div>
+  </div>
+  <div class="demo2">
+    <div>
+      <span class="mono mute">from scale(0)</span>
+      <div class="popwrap"><div class="pop bad">Popover</div></div>
+      <button class="tbtn" data-replay>replay</button>
+    </div>
+    <div>
+      <span class="mono mute">from scale(.93) + fade</span>
+      <div class="popwrap"><div class="pop good">Popover</div></div>
+      <button class="tbtn" data-replay>replay</button>
+    </div>
+  </div>
+</div>
+<style>
+  .pressable {
+    transition: transform 160ms var(--ease-out);
+  }
+  .pressable:active {
+    transform: scale(0.97);
+  }
+</style>
+<script>
+  document.querySelectorAll('[data-replay]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const p = (b as HTMLElement).parentElement?.querySelector('.pop');
+      if (!p) return;
+      p.classList.remove('show');
+      void (p as HTMLElement).offsetWidth;
+      p.classList.add('show');
+    });
+  });
+  setTimeout(() => document.querySelectorAll('.pop').forEach((p) => p.classList.add('show')), 250);
+</script>

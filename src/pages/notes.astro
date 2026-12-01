@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+const NOTES: [string, string, string][] = [
+  ['Design Vocabulary', 'The exact words for what I see: kerning vs tracking, tooltip vs popover.', 'glossary'],
+  ['Foundations · Color', 'How I think about palettes and contrast.', 'foundation'],
+  ['Foundations · Spacing', 'Spacing scales and rhythm.', 'foundation'],
+  ['Foundations · Typography', 'Sizes, leading, measure.', 'foundation'],
+  ['Why I keep saving gray UIs', 'A pattern I noticed in my saves.', 'essay'],
+];
+---
+<Base title="Notes" active="Notes">
+  <div class="hero">
+    <h1>Notes</h1>
+    <p class="lede">My own writing. Longer thoughts that connect several saves.</p>
+  </div>
+  <div class="notes">
+    {NOTES.map(([t, d, k]) => (
+      <div class="note4">
+        <span class="mono">{k}</span>
+        <div><b>{t}</b><p class="mute">{d}</p></div>
+        <span class="mono" style="text-align:right">draft</span>
+      </div>
+    ))}
+  </div>
+</Base>

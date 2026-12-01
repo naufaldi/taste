@@ -1,0 +1,72 @@
+---
+import Base from '../../layouts/Base.astro';
+import LedgerDemo from '../../components/demos/LedgerDemo';
+import AnimTipsDemo from '../../components/demos/AnimTipsDemo.astro';
+import PaletteTable from '../../components/demos/PaletteTable.astro';
+import { SAVES, TOPICS } from '../../data/saves';
+
+export function getStaticPaths() {
+  return SAVES.map((s) => {
+    const [type, slug] = s.slug.split('/');
+    return { params: { type, slug }, props: { save: s } };
+  });
+}
+const { save } = Astro.props;
+const i = SAVES.indexOf(save);
+const prev = SAVES[(i - 1 + SAVES.length) % SAVES.length];
+const next = SAVES[(i + 1) % SAVES.length];
+const tcls: Record<string, string> = { component: 't-piece', blog: 't-read', website: 't-web', color: 't-color', source: 't-source' };
+---
+<Base title={save.title} active="Index">
+  <div class="page4">
+    <nav class="toc" aria-label="Sections">
+      <a class="back" href="/">← Index</a>
+      {save.sections.map((s, j) => (
+        <a href={`#sec-${j}`} class={j ? '' : 'on'}>
+          {s.key === 'skill' ? '→ skill' : <Fragment><span class="n">{String(j + 1).padStart(2, '0')}</span>{s.title}</Fragment>}
+        </a>
+      ))}
+    </nav>
+    <article>
+      <div class="dhead">
+        <span class={`type-label ${tcls[save.type]}`}>{save.sub}</span>
+        <h2>{save.title}</h2>
+        <p>{save.why}</p>
+        {save.source && <a class="src" href={save.source} target="_blank" rel="noopener">source ↗</a>}
+        <div class="tagrow">
+          {save.topics.map((t) => <a href={`/topics/${t}`}>{TOPICS[t][0]}</a>)}
+        </div>
+      </div>
+      {save.sections.map((s, j) => (
+        <section class={`sec4${s.key === 'skill' ? ' skillsec' : ''}`} id={`sec-${j}`}>
+          <h3>
+            <span class="n">{s.key === 'skill' ? '→' : String(j + 1).padStart(2, '0')}</span>
+            {s.key === 'skill' ? 'Use it as a skill (optional)' : s.title}
+          </h3>
+          {s.demoFirst !== false && s.demo === 'ledger' && <LedgerDemo client:load />}
+          {s.demoFirst !== false && s.demo === 'animtips' && <AnimTipsDemo />}
+          {s.demoFirst !== false && s.demo === 'palette' && <PaletteTable />}
+          {s.html && <Fragment set:html={s.html} />}
+          {s.demoFirst === false && s.demo === 'ledger' && <LedgerDemo client:load />}
+        </section>
+      ))}
+      <div class="pn">
+        <a href={`/${prev.slug}`}><small>← previous</small><b>{prev.title}</b></a>
+        <a href={`/${next.slug}`}><small>next →</small><b>{next.title}</b></a>
+      </div>
+    </article>
+  </div>
+  <script>
+    const toc = [...document.querySelectorAll('.toc a[href^="#sec-"]')];
+    const secs = [...document.querySelectorAll('.sec4')];
+    const spy = () => {
+      let cur = 0;
+      secs.forEach((s, j) => {
+        if (s.getBoundingClientRect().top < 140) cur = j;
+      });
+      toc.forEach((a, j) => a.classList.toggle('on', j === cur));
+    };
+    addEventListener('scroll', spy, { passive: true });
+    spy();
+  </script>
+</Base>
