@@ -23,7 +23,7 @@ const cr = (a: string, b: string) => {
         const g = r === 'bg' ? '—' : `${c.toFixed(1)}:1 ${c >= 7 ? 'AAA' : c >= 4.5 ? 'AA' : c >= 3 ? 'AA large' : 'fail'}`;
         return (
           <tr>
-            <td><button class="sq" data-copy={h} style={`background:${h}`} aria-label={`copy ${h}`} /></td>
+            <td><button type="button" class="sq" data-copy={h} style={`background:${h}`} aria-label={`copy ${h}`} /></td>
             <td>{r}</td>
             <td class="mono">{h}</td>
             <td class="mono">{s}%</td>
@@ -33,11 +33,15 @@ const cr = (a: string, b: string) => {
       })}
     </tbody>
   </table>
+  <p class="copy-status mono mute" role="status" aria-live="polite"></p>
 </div>
 <script>
   document.querySelectorAll('[data-copy]').forEach((b) => {
     b.addEventListener('click', () => {
-      navigator.clipboard?.writeText((b as HTMLElement).dataset.copy ?? '');
+      const hex = (b as HTMLElement).dataset.copy ?? '';
+      navigator.clipboard?.writeText(hex);
+      const status = document.querySelector('.copy-status');
+      if (status) status.textContent = `Copied ${hex}`;
     });
   });
 </script>

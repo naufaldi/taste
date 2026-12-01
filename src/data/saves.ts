@@ -115,7 +115,7 @@ export const SAVES: Save[] = [
     why: 'Turns “animation feel” into rules you can check.',
     topics: ['motion', 'micro'],
     sections: [
-      sec('summary', 'Summary', `<img class="heroimg" src="/thumbs/t_emil7.jpg" alt="" /><p class="lead" style="margin-top:18px">Good animation isn’t magic you either get or don’t. Emil gives seven small, concrete tricks: press feedback, better starting scales, easing, origin, and speed. Each makes an interface feel like it’s <i>listening</i> to you. His point: no single detail is noticed, but together they add up.</p>`),
+      sec('summary', 'Summary', `<img class="heroimg" src="/thumbs/t_emil7.jpg" alt="" width="640" height="360" decoding="async" /><p class="lead" style="margin-top:18px">Good animation isn’t magic you either get or don’t. Emil gives seven small, concrete tricks: press feedback, better starting scales, easing, origin, and speed. Each makes an interface feel like it’s <i>listening</i> to you. His point: no single detail is noticed, but together they add up.</p>`),
       {
         key: 'takeaways', title: 'Key takeaways', demo: 'animtips',
         html: `<ol class="take">${[
@@ -165,9 +165,9 @@ export const SAVES: Save[] = [
     why: 'Near-black in steps, one huge headline, nothing extra.',
     topics: ['layout', 'type', 'color'],
     sections: [
-      sec('overview', 'Overview', `<img class="heroimg" src="/thumbs/t_linear.jpg" alt="" /><p class="lead" style="margin-top:18px">Confident because so little is on the page: one headline, one action, and a dark theme without gradients.</p>`),
+      sec('overview', 'Overview', `<img class="heroimg" src="/thumbs/t_linear.jpg" alt="" width="640" height="400" decoding="async" /><p class="lead" style="margin-top:18px">Confident because so little is on the page: one headline, one action, and a dark theme without gradients.</p>`),
       sec('layout', 'Layout', `<div class="xgrid"><div class="box xc"><div class="xh">Structure</div><ol class="mono"><li>Nav: logo left, links right, one solid CTA</li><li>Hero: 2-line headline + 1 line of support text</li><li>Product screenshot as the 2nd section</li></ol></div><div class="box xc"><div class="xh">Grid</div><p class="todo">your note: container width, columns, section spacing</p></div></div>`),
-      { key: 'color', title: 'Color', html: darkDemo + `<p style="margin-top:12px"><a class="ul" href="/color/linear-dark">Full palette breakdown →</a></p>` },
+      { key: 'color', title: 'Color', html: darkDemo + `<p style="margin-top:12px"><a class="ul hitlink" href="/color/linear-dark">Full palette breakdown →</a></p>` },
       sec('type', 'Type', `<div class="box" style="padding:24px"><div style="font:400 40px/1.05 var(--font-serif);letter-spacing:-.015em">Large, tight headline</div><p class="mute" style="margin-top:10px">Support text, muted and much smaller.</p></div><p class="mono mute" style="margin-top:10px">Headline ~4× body · tight tracking · only 2 sizes above the fold</p>`),
       sec('why', 'Why it’s great', great([
         ['One thing to read, one thing to click', 'Nothing competes with the headline.'],
@@ -186,7 +186,7 @@ export const SAVES: Save[] = [
     why: 'Taste means knowing what feels better, and being able to say why.',
     topics: ['motion'],
     sections: [
-      sec('summary', 'Summary', `<img class="heroimg" src="/thumbs/t_emiltaste.jpg" alt="" /><p class="lead" style="margin-top:18px">With enough experience you know not only what feels better, but <i>why</i>. Almost every taste decision has a logical reason. Once you can put it into words, you can write it down as rules, one skill file per part of the interface, and agents can follow your taste.</p>`),
+      sec('summary', 'Summary', `<img class="heroimg" src="/thumbs/t_emiltaste.jpg" alt="" width="640" height="360" decoding="async" /><p class="lead" style="margin-top:18px">With enough experience you know not only what feels better, but <i>why</i>. Almost every taste decision has a logical reason. Once you can put it into words, you can write it down as rules, one skill file per part of the interface, and agents can follow your taste.</p>`),
       sec('takeaways', 'Key takeaways', `<ol class="take">${[
         ['Taste = what + why', 'Building taste includes being able to explain it.'],
         ['No magic', 'Almost every “taste” call has a reason if you look closely.'],

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://taste.naufaldi.com/sitemap.xml

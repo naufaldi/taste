@@ -13,7 +13,7 @@
 - The index is a masonry-like archive of saved artifacts, filtered by topic rows.
 - Topic pages use wide rows with artifact strips.
 - Detail pages use a sticky table of contents plus a narrow dissection column.
-- Interactive demos are quoted artifacts. Their internal example colors may reproduce the studied interface, but their controls and containers use site tokens.
+- Interactive demos are quoted artifacts. Their internal example colors may reproduce the studied interface, but their controls and containers use site tokens. The Linear dark demo intentionally preserves its low-contrast muted example because the quoted lesson is that it is too dim for reading; explanatory prose outside the artifact remains high contrast.
 
 ## Decisions
 
@@ -23,4 +23,4 @@
 ## Known gaps
 
 - The visual design of individual demos still contains artifact-specific rounded shapes or colors when they quote the referenced interface.
-- Metadata and discoverability files are incomplete; see `docs/site-contract.md`.
+- Some editorial thumbnails are faithful artifact crops with large internal whitespace; changing their composition is a content/art-direction decision, not a production blocker.

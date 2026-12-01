@@ -11,14 +11,14 @@ const L = LEARNINGS[topic] ?? [];
 const ids = SAVES.filter((s) => s.topics.includes(topic));
 const titleOf = (slug: string) => SAVES.find((s) => s.slug === slug)?.title ?? slug;
 ---
-<Base title={TOPICS[topic][0]} active="Topics">
-  <a class="mono mute" href="/topics" style="display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">← Topics</a>
+<Base title={TOPICS[topic][0]} active="Topics" desc={TOPICS[topic][1]}>
+  <a class="mono mute" href="/topics" style="display:flex;align-items:center;min-height:44px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">← Topics</a>
   <div class="hero">
     <h1>{TOPICS[topic][0]}</h1>
     <p class="lede">{TOPICS[topic][1]}</p>
   </div>
   <section class="sec4">
-    <h3><span class="n">01</span>What I’ve learned<span class="draft-badge">draft, in my words</span></h3>
+    <h2><span class="n">01</span>What I’ve learned<span class="draft-badge">draft, in my words</span></h2>
     {L.length ? (
       <ol class="learn">
         {L.map(([b, p, slug]) => (
@@ -33,8 +33,8 @@ const titleOf = (slug: string) => SAVES.find((s) => s.slug === slug)?.title ?? s
     )}
   </section>
   <section class="sec4">
-    <h3><span class="n">02</span>Saves<span class="mono mute" style="margin-left:auto">{ids.length}</span></h3>
-    <div class="save-grid" style="margin-top:20px">
+    <h2><span class="n">02</span>Saves<span class="mono mute" style="margin-left:auto">{ids.length}</span></h2>
+    <div class="save-grid save-grid--flat" style="margin-top:20px">
       {ids.map((s) => <SaveCard save={s} />)}
     </div>
   </section>

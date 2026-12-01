@@ -4,7 +4,7 @@ import Thumb from '../../components/Thumb.astro';
 import { SAVES, TOPICS, TOPIC_ORDER, LEARNINGS } from '../../data/saves';
 const count = (t: string) => SAVES.filter((s) => s.topics.includes(t)).length;
 ---
-<Base title="Topics" active="Topics">
+<Base title="Topics" active="Topics" desc="The interface topics collected in the taste archive, with learnings and saves for each.">
   <div class="hero">
     <h1>Topics</h1>
     <p class="lede">What I’m training my eye on. Each topic collects what I’ve learned, in my own words, and the saves it came from.</p>
