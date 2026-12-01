@@ -50,7 +50,8 @@ export default function LedgerDemo() {
                 variant="ghost"
                 size="sm"
                 className="ub"
-                onClick={() => toggle(n)}
+                onClick={() => { if (!irr) toggle(n); }}
+                title={irr ? 'Can’t be taken back' : undefined}
                 onMouseEnter={() => setHover(n)}
                 onMouseLeave={() => setHover(null)}
                 onFocus={() => setHover(n)}
