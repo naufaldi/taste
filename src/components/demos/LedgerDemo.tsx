@@ -75,12 +75,12 @@ export default function LedgerDemo() {
           can’t be taken back
         </span>
       </div>
-      <div className="speedrow">
+      <div className="speedrow" role="group" aria-label="Playback speed">
         <span className="mono mute">speed</span>
         {[1, 4].map((v) => (
-          <button key={v} type="button" aria-pressed={slow === v} className={`tbtn${slow === v ? ' on' : ''}`} onClick={() => setSlow(v)}>
+          <Button key={v} size="sm" variant={slow === v ? 'default' : 'outline'} aria-pressed={slow === v} onClick={() => setSlow(v)}>
             {v === 1 ? '1×' : '0.25×'}
-          </button>
+          </Button>
         ))}
       </div>
     </div>

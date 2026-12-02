@@ -1,4 +1,5 @@
 ---
+import { Button } from '@/components/ui/button';
 import { LINEAR_TOKENS } from '../../data/saves';
 
 const lum = (h: string) => {
@@ -12,7 +13,7 @@ const cr = (a: string, b: string) => {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 };
 ---
-<div class="box">
+<div class="box" data-palette-table>
   <table class="tok">
     <thead>
       <tr><th></th><th>role</th><th>hex</th><th>share</th><th>contrast vs bg</th></tr>
@@ -23,7 +24,11 @@ const cr = (a: string, b: string) => {
         const g = r === 'bg' ? '—' : `${c.toFixed(1)}:1 ${c >= 7 ? 'AAA' : c >= 4.5 ? 'AA' : c >= 3 ? 'AA large' : 'fail'}`;
         return (
           <tr>
-            <td><button type="button" class="sq" data-copy={h} style={`background:${h}`} aria-label={`copy ${h}`} /></td>
+            <td>
+              <Button variant="outline" size="icon" data-copy={h} aria-label={`Copy ${h}`} title={`Copy ${h}`}>
+                <span class="palette-swatch" style={`background:${h}`} aria-hidden="true"></span>
+              </Button>
+            </td>
             <td>{r}</td>
             <td class="mono">{h}</td>
             <td class="mono">{s}%</td>
@@ -35,13 +40,28 @@ const cr = (a: string, b: string) => {
   </table>
   <p class="copy-status mono mute" role="status" aria-live="polite"></p>
 </div>
+<style>
+  .palette-swatch {
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--color-line-control);
+    border-radius: var(--radius-control);
+  }
+</style>
 <script>
-  document.querySelectorAll('[data-copy]').forEach((b) => {
-    b.addEventListener('click', () => {
-      const hex = (b as HTMLElement).dataset.copy ?? '';
-      navigator.clipboard?.writeText(hex);
-      const status = document.querySelector('.copy-status');
-      if (status) status.textContent = `Copied ${hex}`;
+  document.querySelectorAll<HTMLElement>('[data-palette-table]').forEach((table) => {
+    const status = table.querySelector('.copy-status');
+    table.querySelectorAll<HTMLButtonElement>('button[data-copy]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const hex = button.dataset.copy!;
+        if (!status) return;
+        try {
+          await navigator.clipboard.writeText(hex);
+          status.textContent = `Copied ${hex}`;
+        } catch {
+          status.textContent = `Could not copy ${hex}. You can select the hex value in the table.`;
+        }
+      });
     });
   });
 </script>
