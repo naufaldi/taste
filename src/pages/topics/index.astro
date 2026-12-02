@@ -4,7 +4,7 @@ import Thumb from '../../components/Thumb.astro';
 import { SAVES, TOPICS, TOPIC_ORDER, LEARNINGS } from '../../data/saves';
 const count = (t: string) => SAVES.filter((s) => s.topics.includes(t)).length;
 ---
-<Base title="Topics" active="Topics" desc="The interface topics collected in the taste archive, with learnings and saves for each.">
+<Base title="Interface design topics" active="Topics" desc="Browse saved examples and lessons on motion, micro-interactions, color, typography, layout, components, and surfaces.">
   <div class="hero">
     <h1>Topics</h1>
     <p class="lede">What I’m training my eye on. Each topic collects what I’ve learned, in my own words, and the saves it came from.</p>
@@ -13,7 +13,7 @@ const count = (t: string) => SAVES.filter((s) => s.topics.includes(t)).length;
     {TOPIC_ORDER.map((t, i) => {
       const saves = SAVES.filter((s) => s.topics.includes(t));
       return (
-        <a class="trow" href={`/topics/${t}`}>
+        <a class="trow" href={`/topics/${t}/`}>
           <span class="n">{String(i + 1).padStart(2, '0')}</span>
           <div>
             <b>{TOPICS[t][0]}</b>

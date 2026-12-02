@@ -3,20 +3,36 @@ import { Archive, BookOpen, Grid2X2, Info, LibraryBig, PanelLeft } from 'lucide-
 import '../styles/global.css';
 interface Props {
   title: string;
+  desc: string;
   active?: string;
-  desc?: string;
+  article?: { source?: string };
 }
-const { title, active = '', desc = 'A public notebook of well-made things, and why they’re great.' } = Astro.props;
+const { title, desc, active = '', article } = Astro.props;
 const nav = [
   ['Index', '/', Grid2X2],
-  ['Topics', '/topics', LibraryBig],
-  ['Notes', '/notes', BookOpen],
-  ['About', '/about', Info],
+  ['Topics', '/topics/', LibraryBig],
+  ['Notes', '/notes/', BookOpen],
+  ['About', '/about/', Info],
 ] as const;
-const site = Astro.site ?? new URL('https://taste.naufaldi.com');
-const canonical = new URL(Astro.url.pathname, site).toString();
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-const ogImage = new URL('/og.png', site).toString();
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+const canonical = new URL(path, Astro.site).href;
+const pageTitle = `${title} · taste`;
+const ogImage = new URL('/og.png', Astro.site).href;
+const ogImageAlt = 'Taste by Naufaldi: Well-made things, and why they’re great.';
+const structuredData = article ? {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description: desc,
+  mainEntityOfPage: canonical,
+  author: { '@type': 'Person', name: 'Naufaldi', url: 'https://naufaldi.com/' },
+  citation: article.source,
+} : path === '/' ? {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'taste',
+  url: canonical,
+} : undefined;
 ---
 <html lang="en">
   <head>
@@ -24,25 +40,31 @@ const ogImage = new URL('/og.png', site).toString();
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#FAFAF9" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" sizes="16x16 32x32 48x48 96x96" href="/favicon.ico" />
+    <link rel="icon" sizes="any" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="preload" href="/fonts/plus-jakarta-sans-latin-variable.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/source-code-pro-latin-variable.woff2" as="font" type="font/woff2" crossorigin />
     <meta name="description" content={desc} />
     <link rel="canonical" href={canonical} />
-    <meta property="og:title" content={`${title} · taste`} />
+    <meta property="og:site_name" content="taste" />
+    <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={desc} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={`${title} · taste`} />
+    <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={desc} />
     <meta name="twitter:image" content={ogImage} />
-    <title>{title} · taste</title>
+    <meta name="twitter:image:alt" content={ogImageAlt} />
+    {structuredData && <script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />}
+    <title>{pageTitle}</title>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -90,7 +112,7 @@ const ogImage = new URL('/og.png', site).toString();
       toggle.hidden = false;
       setSidebar(!narrow.matches);
       narrow.addEventListener('change', () => setSidebar(!narrow.matches));
-      toggle.addEventListener('click', () => setSidebar(sidebar.hidden));
+      toggle.addEventListener('click', () => setSidebar(Boolean(sidebar.hidden)));
       sidebar.addEventListener('keydown', (event) => {
         if (event.key !== 'Escape' || !narrow.matches) return;
         setSidebar(false);

@@ -26,6 +26,7 @@ Ink blue is used sparingly for the emphasized word in the hero, selected navigat
 
 ## Production surface
 
+- Canonical page URLs end in `/`, matching the host’s directory routes. Use those URLs in links and the sitemap; asset and discovery file URLs do not take a trailing slash.
 - Social preview: `/og.png`, 1200×630, paper background, ink-blue accent.
-- Discovery files: `/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest`, `/llms.txt`.
-- Icons: SVG favicon, PNG Apple touch icon, 192px and 512px manifest icons.
+- Discovery files: `/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest`. `/llms.txt` is a short reading guide for agents, not an indexing control. Keep its links current when a featured page moves.
+- Icons: the sidebar’s archive mark, in the SVG and ICO favicons, the PNG Apple touch icon, and the 192px and 512px manifest icons.

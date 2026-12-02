@@ -78,7 +78,7 @@ export default function TopicArchive({ topicName, saves, learnings, paletteToken
       {spotlight && spotlightGuidance && (
         <div className="topic-recommendation" aria-live="polite">
           <span>Recommended start</span>
-          <a href={`/${spotlight.slug}`} aria-haspopup="dialog" onClick={(event) => openInspector(spotlight.slug, event)}>{spotlight.title}</a>
+          <a href={`/${spotlight.slug}/`} aria-haspopup="dialog" onClick={(event) => openInspector(spotlight.slug, event)}>{spotlight.title}</a>
           <p>{spotlightGuidance.useFor}</p>
         </div>
       )}
@@ -118,7 +118,7 @@ export default function TopicArchive({ topicName, saves, learnings, paletteToken
             <a
               key={save.slug}
               className="topic-archive-card"
-              href={`/${save.slug}`}
+              href={`/${save.slug}/`}
               aria-haspopup="dialog"
               onClick={(event) => openInspector(save.slug, event)}
             >
@@ -151,7 +151,7 @@ export default function TopicArchive({ topicName, saves, learnings, paletteToken
                   <b>{learning.title}</b>
                   <p>{learning.detail}</p>
                 </div>
-                <a href={`/${learning.sourceSlug}`}>from {learning.sourceTitle} →</a>
+                <a href={`/${learning.sourceSlug}/`}>from {learning.sourceTitle} →</a>
               </li>
             ))}
           </ol>
