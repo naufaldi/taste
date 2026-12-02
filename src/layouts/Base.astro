@@ -1,19 +1,14 @@
 ---
-import { Archive, BookOpen, Grid2X2, Info, LibraryBig, PanelLeft } from 'lucide-react';
+import SiteShell, { type TopicFilter } from '../components/shell/SiteShell';
 import '../styles/global.css';
 interface Props {
   title: string;
   desc: string;
   active?: string;
   article?: { source?: string };
+  topics?: TopicFilter[];
 }
-const { title, desc, active = '', article } = Astro.props;
-const nav = [
-  ['Index', '/', Grid2X2],
-  ['Topics', '/topics/', LibraryBig],
-  ['Notes', '/notes/', BookOpen],
-  ['About', '/about/', Info],
-] as const;
+const { title, desc, active = '', article, topics } = Astro.props;
 const path = Astro.url.pathname.replace(/\/?$/, '/');
 const canonical = new URL(path, Astro.site).href;
 const pageTitle = `${title} · taste`;
@@ -68,69 +63,17 @@ const structuredData = article ? {
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <div class="site-shell">
-      <header class="site-toolbar">
-        <button type="button" class="taste-control" id="sidebar-toggle" aria-controls="site-sidebar" aria-expanded="true" hidden>
-          <PanelLeft size={16} aria-hidden="true" /> Sidebar
-        </button>
-        <div class="site-path">Taste {active && <><span aria-hidden="true">/</span><strong>{active}</strong></>}</div>
-      </header>
-      <aside class="site-sidebar" id="site-sidebar" aria-label="Taste sidebar">
-        <a class="logo" href="/">
-          <span class="site-mark"><Archive size={20} aria-hidden="true" /></span>
-          <span>taste <span class="logo-byline">/ naufaldi</span></span>
-        </a>
-        <slot name="sidebar-search" />
-        <nav class="sidebar-list" aria-label="Primary" data-fluid-list>
-          <span class="fluid-highlight" aria-hidden="true"></span>
-          {nav.map(([name, href, Icon]) => (
-            <a href={href} class="sidebar-row" data-fluid-row aria-current={path === href ? 'page' : name === active ? 'location' : undefined}>
-              <Icon size={16} aria-hidden="true" />
-              <span class="fluid-weight-label"><span aria-hidden="true">{name}</span><span>{name}</span></span>
-            </a>
-          ))}
-        </nav>
-        <slot name="sidebar-filters" />
-        <footer class="site-footer">
-          <span>taste.naufaldi.com</span>
-          <a href="https://naufaldi.com/blogs" rel="noopener">skills (from blogs) ↗</a>
-        </footer>
-      </aside>
-      <main id="main" class="site-content" tabindex="-1"><slot /></main>
-    </div>
-    <script>
-      const sidebar = document.querySelector<HTMLElement>('#site-sidebar')!;
-      const toggle = document.querySelector<HTMLButtonElement>('#sidebar-toggle')!;
-      const narrow = matchMedia('(max-width: 767px)');
-
-      function setSidebar(open: boolean) {
-        if (!open && sidebar.contains(document.activeElement)) toggle.focus();
-        sidebar.hidden = !open;
-        toggle.setAttribute('aria-expanded', String(open));
-      }
-
-      toggle.hidden = false;
-      setSidebar(!narrow.matches);
-      narrow.addEventListener('change', () => setSidebar(!narrow.matches));
-      toggle.addEventListener('click', () => setSidebar(Boolean(sidebar.hidden)));
-      sidebar.addEventListener('keydown', (event) => {
-        if (event.key !== 'Escape' || !narrow.matches) return;
-        setSidebar(false);
-      });
-
-      for (const list of document.querySelectorAll<HTMLElement>('[data-fluid-list]')) {
-        const highlight = list.querySelector<HTMLElement>('.fluid-highlight')!;
-        list.addEventListener('pointerover', (event) => {
-          if (event.pointerType !== 'mouse' || !(event.target instanceof Element)) return;
-          const row = event.target.closest<HTMLElement>('[data-fluid-row]');
-          if (!row) return;
-          highlight.style.transform = `translateY(${row.offsetTop}px)`;
-          // Commit the first position before enabling travel between rows.
-          if (!highlight.hasAttribute('data-visible')) highlight.getBoundingClientRect();
-          highlight.dataset.visible = '';
-        });
-        list.addEventListener('pointerleave', () => delete highlight.dataset.visible);
-      }
-    </script>
+    <noscript>
+      <style>
+        /* Without JavaScript Fluid's drawer never mounts: keep the sidebar in-flow on phones and hide controls that need JS. */
+        @media (max-width: 767px) {
+          .site-shell { flex-direction: column; }
+          .site-shell > [data-slot="sidebar"] { display: block !important; opacity: 1 !important; width: auto !important; height: auto !important; position: static !important; }
+          .site-shell > [data-slot="sidebar"] > *, .site-shell > [data-slot="sidebar"] > * > * { position: static !important; transform: none !important; width: auto !important; height: auto !important; }
+        }
+        [data-sidebar="trigger"], form[role="search"], [data-sidebar="group"]:has([aria-pressed]), [data-slot="card-footer"] { display: none !important; }
+      </style>
+    </noscript>
+    <SiteShell client:load path={path} active={active} topics={topics}><slot /></SiteShell>
   </body>
 </html>

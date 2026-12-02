@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FluidProvider } from '@/lib/fluid-provider';
 import { Button } from '@/components/ui/button';
 
 const ROWS: [string, string, string, string, boolean][] = [
@@ -26,6 +27,7 @@ export default function LedgerDemo() {
     });
 
   return (
+    <FluidProvider>
     <div className="ledwrap">
       <div className="led" style={{ ['--slow' as string]: slow }}>
         <div className="lh">
@@ -47,9 +49,7 @@ export default function LedgerDemo() {
                 <span className="tagx">can’t undo</span>
                 <small>{s}</small>
               </div>
-              <Button
-                variant="ghost"
-                size="sm"
+              <button
                 className="ub"
                 type="button"
                 onClick={() => { if (!irr) toggle(n); }}
@@ -60,7 +60,7 @@ export default function LedgerDemo() {
                 onBlur={() => setHover(null)}
               >
                 {undone.has(n) ? '↷ Redo' : '↶ Undo'}
-              </Button>
+              </button>
             </div>
           );
         })}
@@ -78,11 +78,12 @@ export default function LedgerDemo() {
       <div className="speedrow" role="group" aria-label="Playback speed">
         <span className="mono mute">speed</span>
         {[1, 4].map((v) => (
-          <Button key={v} size="sm" variant={slow === v ? 'default' : 'outline'} aria-pressed={slow === v} onClick={() => setSlow(v)}>
+          <Button key={v} size="compact" variant={slow === v ? 'primary' : 'tertiary'} aria-pressed={slow === v} onClick={() => setSlow(v)}>
             {v === 1 ? '1×' : '0.25×'}
           </Button>
         ))}
       </div>
     </div>
+    </FluidProvider>
   );
 }

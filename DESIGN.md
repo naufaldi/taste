@@ -1,18 +1,66 @@
 # Taste design system
 
-Taste uses **Fluid Functionalism** for interaction and workspace layout. It still looks like a public notebook: warm-neutral paper, near-black reading ink, and ink blue only for small marks and emphasis. The saved artifacts supply the visual variety; the archive chrome stays quiet.
+Taste is built on **Fluid Functionalism** components from the official registry, wearing Taste's paper-and-ink palette and Plus Jakarta Sans. It reads as a public notebook: warm-neutral paper, near-black ink, ink blue only for small marks and focus. The saved artifacts supply the visual variety; the archive chrome stays quiet.
 
-- [UI.md](UI.md) is the implementation guide. Use the roles and components it names.
-- The [project Fluid Functionalism skill](.agents/skills/fluid-functionalism/SKILL.md) explains the motion and component patterns. Taste adapts them to Astro and its existing Radix React islands; the guide is not a mandate to replace local code with the shadcn registry.
-- [Shared UI style](docs/style/ui.md) supplies the palette, contrast and accessibility foundation. [Site contract](docs/site-contract.md) owns product and content rules.
+- [UI.md](UI.md) says which component to use where. Every product control is a registry component; [UI.md](UI.md#custom-ui-with-no-fluid-equivalent) lists the few that are not, and why.
+- The [project Fluid Functionalism skill](.agents/skills/fluid-functionalism/SKILL.md) owns the motion and composition rules. Read its craft section before composing a component.
+- [Shared UI style](docs/style/ui.md) supplies the palette and contrast foundation. [Site contract](docs/site-contract.md) owns product and content rules.
 
-## Taste exceptions to the shared UI style
+## Palette to Fluid roles
 
-- **2026-12-02 · Workspace frame.** Use the shared sidebar and inset content pane in place of the horizontal header and footer. Index shows a row-major grid with matched cover ratios, not masonry. Below 768px the sidebar is an in-flow disclosure, not a modal drawer; it does not trap focus or cover the archive.
-- **2026-12-02 · Active states and motion.** Primary navigation and Evidence wall filters use Fluid's filled selection pattern, tinted with Taste's ink blue, not an underline. Keep selection, the traveling mouse-hover fill, and the keyboard focus ring distinct. Reserve label width before lifting weight on selection. Use short Fluid motion tiers for feedback and longer tiers for overlays; reduced motion removes travel and scales. Do not add page-entry animation to reading content.
-- **2026-12-02 · Shape and controls.** Keep controls at 4px corners and artifact frames square. Use 12px corners for modal panels to distinguish them from in-flow cards. Labeled toolbar and preview controls can use 14px text with a 44px hit area; search input stays 16px.
-- **2026-12-02 · Typography.** Plus Jakarta Sans is Taste's chosen face for headings, reading, and controls after comparing it with Inter, Instrument Sans, IBM Plex Sans, Hanken Grotesk, and Bricolage Grotesque. It gives the notebook a warmer voice than Inter without compromising the compact UI. Keep Fluid's 400 / 550 / 700 hierarchy and reserve space for heavier labels: Jakarta has no optical-size axis. Keep reading copy at 16px, use 20px section headings, and reserve Source Code Pro for code and numeric metadata. Avoid uppercase, manual tracking, and redundant labels above headings. The index hero's single blue word is an editorial exception.
-- **2026-12-02 · Browser and install icons.** Reuse the sidebar’s paper-on-ink archive mark so Taste is recognizable outside the site. Thicken the glyph enough to read at 16px.
+Fluid components read stock shadcn and Fluid tokens. `src/styles/global.css` fills every one of them from Taste's paper ramp, so a registry install never brings its own colors. Never set a Fluid token to a raw value; point it at a Taste role.
+
+| Fluid role | Taste value | Seen as |
+| --- | --- | --- |
+| `--background`, `--surface-2`…`--surface-8` | `--color-page` (paper 50) | Inset content pane, dialogs, popovers |
+| `--surface-1` | `--color-surface` (paper 100) | Sidebar canvas around the inset pane |
+| `--foreground` / `--muted-foreground` | `--color-text` (900) / `--color-text-muted` (700) | Body and supporting text |
+| `--border` | `--color-line` (200) | Card outlines, dividers |
+| `--hover` / `--active` | ink at 5% / 8% | Fluid hover fill, selected row, pressed state |
+| `--tint` / `--tint-hover` | ink at 8% / 6.5% | Secondary button fill |
+| `--selected` | paper 300 | Reserved for Fluid's merged selection (no installed component reads it yet) |
+| `--shadow-color` | ink at 7% | Every `--shadow-1`…`--shadow-8` elevation step |
+| `--fluid-accent`, `--focus-ring` | `--color-accent` (ink blue) | Keyboard focus ring, the only blue in the chrome |
+| `--destructive` | `--color-error` | Destructive button text and wash |
+
+Ink blue appears only as small marks: the hero's emphasized word, section and list numbers, counts, observation borders, link hover, the focus ring and text selection. Fills and selected rows stay ink. Taste is light only: the `.dark` block that Fluid installs was removed and must stay out.
+
+## Typography
+
+One face, Plus Jakarta Sans (self-hosted variable, 200–800), for headings, reading and controls; Source Code Pro only for code and numeric metadata. Weights are Fluid's three: 400 text, 550 headings and selected items, 700 the display only. Jakarta has no optical-size axis, so Fluid's `'opsz'` setting is ignored and labels widen slightly when they get heavier; Fluid's ghost-span labels already reserve that width.
+
+| Role | Size / line | Token | Used by |
+| --- | --- | --- | --- |
+| Display | 28/34 (24/30 under 768px) | `--type-display` | Page `h1` |
+| Section | 20/26 | `--type-section` | `h2`, Save preview and inspector titles |
+| Title | 16/22 | `--type-title`, Fluid `--fs-title` | Card titles |
+| Reading | 16 / 1.55 | `body` | Ledes, articles, search field on touch |
+| Subtitle | 14/20 | `--type-subtitle`, Fluid `--fs-subtitle` | Supporting copy |
+| Control body | 13/20 | Fluid `--fs-body` | Inside every Fluid control and sidebar row |
+| Caption | 13/18 Taste content; 12/16 inside Fluid | `--type-caption`, `--fs-caption` | Kind labels, metadata |
+
+Section (20px) is a Taste role Fluid does not have. Inside a Fluid component use its `--fs-*` roles; in Taste-authored content use `--type-*`. No uppercase, no manual tracking, no eyebrow labels above headings.
+
+## Density and spacing
+
+- Fluid's default size step everywhere: 36px controls, 32px sidebar rows, 8px gaps. The 28px compact step appears only on small buttons inside quoted demos.
+- Touch screens raise Fluid buttons, sidebar rows, the sidebar search field, the filter group toggle, breadcrumb links and tabs to 44px (one `pointer: coarse` rule in `global.css`), because the house style's 44px touch floor outranks Fluid's density. Add a new control's selector to that rule.
+- Content pane: 32px top padding (24px under 768px), 16–40px sides, 1200px max width. The archive grid follows the pane, not the viewport: 1 column below 480px, 2 from 480px, 3 from 780px.
+
+## Surfaces, shape and motion
+
+- **Surfaces.** The `inset` Sidebar sits on `--surface-1`; content lives in the inset pane at `--surface-2` with `--shadow-2`. Dialogs take Fluid's elevation (`surface + 4`). Cards are outlined tiles (`border="outlined" separated`) because artifacts need a frame against paper.
+- **Shape.** Fluid `rounded`: 8px controls and rows, 12px cards and dialogs. Artifact images inside cards stay square-cornered.
+- **Motion.** Fluid's spring tiers only (`@/lib/springs`): fast 80ms for hover and selection, moderate 160ms for the drawer and tabs, slow 240ms for dialogs, each exiting one step quicker. Every island wraps `FluidProvider`, which sets `MotionConfig reducedMotion="user"`: with reduced motion, slides and scales drop and fades stay. Reading content never animates in.
+
+## Decisions
+
+- **2026-12-02 · Fluid components, not lookalikes.** Every control comes from the official registry (Radix flavor) and stays stock so re-installs keep working; Taste changes tokens and composition, never installed files. Supersedes the earlier "adapt, don't replace" note.
+- **2026-12-02 · Sidebar is a drawer below 768px.** Fluid's Sidebar sheet replaces the in-flow disclosure: it traps focus, locks scroll, closes on Esc or the scrim, and returns focus to the trigger (or to the results after a filter). Without JavaScript a `<noscript>` style in `Base.astro` keeps the sidebar in-flow on phones and hides controls that need JS, so navigation never depends on hydration.
+- **2026-12-02 · Neutral selection.** The current page and the active filter use Fluid's ink-tinted `--active` fill and heavier label, not the earlier blue tint. Blue is kept for focus so selection, hover and focus stay distinct.
+- **2026-12-02 · Corners.** Controls move from 4px to Fluid's 8px `rounded` shape so they stay concentric inside 12px cards and dialogs.
+- **2026-12-02 · Typography.** Plus Jakarta Sans chosen over Inter, Instrument Sans, IBM Plex Sans, Hanken Grotesk and Bricolage Grotesque for a warmer notebook voice that still holds compact UI. The index hero's single blue word is an editorial exception.
+- **2026-12-02 · Browser and install icons.** Reuse the sidebar's paper-on-ink archive mark so Taste is recognizable outside the site. Thicken the glyph enough to read at 16px.
 
 ## Quoted artifacts
 

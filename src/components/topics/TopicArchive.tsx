@@ -1,9 +1,7 @@
-import { useId, useMemo, useRef, useState, type MouseEvent } from 'react';
-import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
-import { Badge } from '@/components/ui/badge';
-import { Button, buttonVariants } from '@/components/ui/button';
-import { useFluidHover } from '@/components/ui/fluid-hover';
-import { spring } from '@/components/ui/springs';
+import { useEffect, useId, useMemo, useRef, useState, type MouseEvent } from 'react';
+import { FluidProvider } from '@/lib/fluid-provider';
+import { Card, CardDescription, CardGroup, CardHeader, CardTitle } from '@/components/ui/card';
+import { Tabs, TabsItem, TabsPanel } from '@/components/ui/tabs';
 import ArchiveArtifact from './ArchiveArtifact';
 import ArchiveInspector from './ArchiveInspector';
 import type { ArchiveIntent, ArchiveKindFilter, ArchiveSave, PaletteToken, TopicLearning } from './archive-utils';
@@ -21,17 +19,22 @@ export default function TopicArchive({ topicName, saves, learnings, paletteToken
   const [kind, setKind] = useState<ArchiveKindFilter>('all');
   const [inspector, setInspector] = useState<{ slug: string; open: boolean } | null>(null);
   const triggerRef = useRef<HTMLAnchorElement>(null);
+  const filterId = useId();
   const intentGroup = useRef<HTMLDivElement>(null);
-  const filterGroup = useRef<HTMLDivElement>(null);
-  const intentHover = useFluidHover(intentGroup);
-  const filterHover = useFluidHover(filterGroup);
-  const filterLayout = useId();
-  const reducedMotion = useReducedMotion();
+
+  // Fluid's Card only sets aria-pressed on the selected card. Mark the others
+  // as not pressed so the picker reads as one set of toggles.
+  useEffect(() => {
+    for (const toggle of intentGroup.current?.querySelectorAll('[data-slot="card"] > button') ?? []) {
+      if (!toggle.hasAttribute('aria-pressed')) toggle.setAttribute('aria-pressed', 'false');
+    }
+  }, [intent]);
 
   const orderedSaves = useMemo(() => sortSavesForIntent(saves, intent), [saves, intent]);
   const visibleSaves = useMemo(() => filterSavesByKind(orderedSaves, kind), [orderedSaves, kind]);
   const kindOptions = useMemo(() => kindOptionsFor(saves), [saves]);
   const showFilters = kindOptions.length > 2;
+  const kindIndex = Math.max(0, kindOptions.findIndex((option) => option.id === kind));
   const spotlight = orderedSaves[0];
   const spotlightGuidance = spotlight ? guidanceFor(spotlight) : null;
   const inspected = saves.find((save) => save.slug === inspector?.slug);
@@ -52,64 +55,7 @@ export default function TopicArchive({ topicName, saves, learnings, paletteToken
     });
   };
 
-  return (
-    <section className="topic-archive" aria-labelledby="topic-archive-heading">
-      <div className="topic-intent">
-        <div className="topic-intent-copy">
-          <h2 id="topic-archive-heading">What are you trying to do?</h2>
-        </div>
-        <div className="topic-intent-options" role="group" aria-label={`Browse ${topicName} by intent`} ref={intentGroup} {...intentHover.handlers}>
-          {intentHover.highlight}
-          {intentOrder.map((item) => (
-            <Button
-              key={item}
-              variant="outline"
-              data-fluid-item=""
-              aria-pressed={intent === item}
-              onClick={() => setIntent(item)}
-            >
-              <b>{intentMeta[item].label}</b>
-              <span>{intentMeta[item].description}</span>
-            </Button>
-          ))}
-        </div>
-      </div>
-
-      {spotlight && spotlightGuidance && (
-        <div className="topic-recommendation" aria-live="polite">
-          <span>Recommended start</span>
-          <a href={`/${spotlight.slug}/`} aria-haspopup="dialog" onClick={(event) => openInspector(spotlight.slug, event)}>{spotlight.title}</a>
-          <p>{spotlightGuidance.useFor}</p>
-        </div>
-      )}
-
-      <div className="topic-archive-toolbar">
-        <h2>Evidence wall <span aria-live="polite">{visibleSaves.length}</span></h2>
-        {showFilters && (
-          <LayoutGroup id={filterLayout}>
-            <div className="topic-kind-filters" role="radiogroup" aria-label="Filter evidence by kind"
-              ref={filterGroup} {...filterHover.handlers}>
-              {filterHover.highlight}
-              {kindOptions.map((option) => (
-                <label key={option.id} className={buttonVariants({ variant: 'ghost', size: 'sm' })} data-fluid-item="">
-                  <input type="radio" className="sr-only" name={filterLayout} value={option.id}
-                    checked={kind === option.id} onChange={() => setKind(option.id)} />
-                  {kind === option.id && (
-                    <motion.span aria-hidden="true" className="topic-kind-selection"
-                      layoutId={reducedMotion ? undefined : 'selection'} initial={false} transition={spring.fast} />
-                  )}
-                  <span className="fluid-weight-label">
-                    <span aria-hidden="true">{option.label}</span>
-                    <span>{option.label}</span>
-                  </span>
-                  <Badge size="compact" variant="ghost">{option.count}</Badge>
-                </label>
-              ))}
-            </div>
-          </LayoutGroup>
-        )}
-      </div>
-
+  const wall = (
       <div className={`topic-archive-wall wall-count-${Math.min(visibleSaves.length, 3)}`}>
         {visibleSaves.map((save) => {
           const guidance = guidanceFor(save);
@@ -137,6 +83,50 @@ export default function TopicArchive({ topicName, saves, learnings, paletteToken
           );
         })}
       </div>
+  );
+
+  return (
+    <FluidProvider>
+    <section className="topic-archive" aria-labelledby="topic-archive-heading">
+      <div className="topic-intent">
+        <div className="topic-intent-copy">
+          <h2 id="topic-archive-heading">What are you trying to do?</h2>
+        </div>
+        <CardGroup ref={intentGroup} columns={2} separated border="outlined" className="topic-intent-options" role="group" aria-label={`Browse ${topicName} by intent`}>
+          {intentOrder.map((item) => (
+            <Card key={item} selected={intent === item} onClick={() => setIntent(item)} label={intentMeta[item].label}>
+              <CardHeader>
+                <CardTitle>{intentMeta[item].label}</CardTitle>
+                <CardDescription>{intentMeta[item].description}</CardDescription>
+              </CardHeader>
+            </Card>
+          ))}
+        </CardGroup>
+      </div>
+
+      {spotlight && spotlightGuidance && (
+        <div className="topic-recommendation" aria-live="polite">
+          <span>Recommended start</span>
+          <a href={`/${spotlight.slug}/`} aria-haspopup="dialog" onClick={(event) => openInspector(spotlight.slug, event)}>{spotlight.title}</a>
+          <p>{spotlightGuidance.useFor}</p>
+        </div>
+      )}
+
+      <div className="topic-archive-toolbar">
+        <h2>Evidence wall <span aria-live="polite">{visibleSaves.length}</span></h2>
+        {showFilters && (
+          <Tabs className="topic-kind-filters" aria-label="Filter evidence by kind" idPrefix={filterId}
+            selectedIndex={kindIndex} onSelect={(index) => setKind(kindOptions[index].id)}>
+            {kindOptions.map((option, index) => (
+              <TabsItem key={option.id} index={index} label={`${option.label} ${option.count}`} />
+            ))}
+          </Tabs>
+        )}
+      </div>
+
+      {showFilters ? (
+        <TabsPanel index={kindIndex} selectedIndex={kindIndex} idPrefix={filterId}>{wall}</TabsPanel>
+      ) : wall}
 
       <section className="topic-lessons" aria-labelledby="topic-lessons-heading">
         <div className="topic-lessons-heading">
@@ -175,5 +165,6 @@ export default function TopicArchive({ topicName, saves, learnings, paletteToken
         />
       )}
     </section>
+    </FluidProvider>
   );
 }
