@@ -1,7 +1,7 @@
 import { useRef, type RefObject } from 'react';
 import { ArrowLeft, ArrowRight, ExternalLink, X } from 'lucide-react';
-import { Tooltip } from 'radix-ui';
 import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipGroup } from '@/components/ui/tooltip';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import ArchiveArtifact from './ArchiveArtifact';
 import type { ArchiveSave, PaletteToken, TopicLearning } from './archive-utils';
@@ -33,8 +33,9 @@ export default function ArchiveInspector({
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) close(); }}>
       <DialogContent
-        className="topic-inspector"
-        aria-modal="true"
+        size="xl"
+        showCloseButton={false}
+        className="topic-inspector p-0"
         onOpenAutoFocus={(event) => {
           event.preventDefault();
           title.current?.focus({ preventScroll: true });
@@ -51,43 +52,29 @@ export default function ArchiveInspector({
         }}
       >
         <div className="topic-inspector-chrome">
-          <Tooltip.Provider delayDuration={350} disableHoverableContent>
+          <TooltipGroup>
             {step && (
               <div className="topic-inspector-steppers" role="group" aria-label="Reference navigation">
                 {[
                   { label: 'Previous reference', Icon: ArrowLeft, direction: -1 },
                   { label: 'Next reference', Icon: ArrowRight, direction: 1 },
                 ].map(({ label, Icon, direction }) => (
-                  <Tooltip.Root key={label}>
-                    <Tooltip.Trigger asChild>
-                      <Button variant="ghost" size="icon" aria-label={label} onClick={() => step(direction)}>
-                        <Icon strokeWidth={1.8} aria-hidden="true" />
-                      </Button>
-                    </Tooltip.Trigger>
-                    <Tooltip.Portal>
-                      <Tooltip.Content className="topic-inspector-tooltip" side="bottom" sideOffset={4} onEscapeKeyDown={close}>
-                        {label}
-                      </Tooltip.Content>
-                    </Tooltip.Portal>
-                  </Tooltip.Root>
+                  <Tooltip key={label} content={label} side="bottom">
+                    <Button variant="ghost" size="icon" aria-label={label} onClick={() => step(direction)}>
+                      <Icon aria-hidden="true" />
+                    </Button>
+                  </Tooltip>
                 ))}
               </div>
             )}
-            <Tooltip.Root>
-              <Tooltip.Trigger asChild>
-                <DialogClose asChild>
-                  <Button variant="ghost" size="icon" className="topic-inspector-close" aria-label="Close inspector">
-                    <X strokeWidth={1.8} aria-hidden="true" />
-                  </Button>
-                </DialogClose>
-              </Tooltip.Trigger>
-              <Tooltip.Portal>
-                <Tooltip.Content className="topic-inspector-tooltip" side="bottom" sideOffset={4} onEscapeKeyDown={close}>
-                  Close inspector
-                </Tooltip.Content>
-              </Tooltip.Portal>
-            </Tooltip.Root>
-          </Tooltip.Provider>
+            <Tooltip content="Close inspector" shortcut="Esc" side="bottom">
+              <DialogClose asChild>
+                <Button variant="ghost" size="icon" className="topic-inspector-close" aria-label="Close inspector">
+                  <X aria-hidden="true" />
+                </Button>
+              </DialogClose>
+            </Tooltip>
+          </TooltipGroup>
         </div>
 
         <div className="topic-inspector-body">
@@ -102,12 +89,10 @@ export default function ArchiveInspector({
             <span className="sr-only" role="status">{save.title}</span>
 
             <div className="topic-inspector-actions">
-              <Button asChild size="lg"><a href={`/${save.slug}/`}>Open dissection</a></Button>
+              <Button asChild><a href={`/${save.slug}/`}>Open dissection</a></Button>
               {save.source && (
-                <Button asChild variant="outline" size="lg">
-                  <a href={save.source} target="_blank" rel="noopener noreferrer">
-                    Original <ExternalLink strokeWidth={1.8} aria-hidden="true" />
-                  </a>
+                <Button asChild variant="tertiary" trailingIcon={ExternalLink}>
+                  <a href={save.source} target="_blank" rel="noopener noreferrer">Original</a>
                 </Button>
               )}
             </div>

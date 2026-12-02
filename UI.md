@@ -1,75 +1,68 @@
 # Taste UI implementation
 
-Read [DESIGN.md](DESIGN.md) for the design decisions. This file documents the components and roles available to Taste code; [shared UI style](docs/style/ui.md) applies unless a Taste exception is recorded there.
+Read [DESIGN.md](DESIGN.md) for the palette mapping, type roles and decisions. This file says which component to use where. Every product control is an official [Fluid Functionalism](https://www.fluidfunctionalism.com) registry component (Radix flavor) under `src/components/ui/`, `src/lib/` and `src/hooks/`.
 
-## Tokens
+## Rules for every change
 
-Use roles from [`src/styles/global.css`](src/styles/global.css) in CSS or the equivalent Tailwind utilities (`bg-page`, `text-text-muted`, `border-line-control`). Never use `--color-paper-*`, raw brand values, or a new palette for site chrome. The ramp belongs to the theme; actual swatches inside quoted artifacts are content.
+- Install from the registry; never hand-build a lookalike. A control restyled to look like Fluid is a bug. `npx shadcn@latest add https://www.fluidfunctionalism.com/r/<name>.json`, then diff before any `--overwrite`.
+- Never edit installed files to change color, timing or hover. Change the token in `global.css` or compose around the component. The one shim is `src/lib/next-link.tsx`: Fluid's Card imports `next/link`, and `astro.config.mjs` aliases it to a plain anchor.
+- Wrap every React island's root in `FluidProvider` (`@/lib/fluid-provider`). Islands are separate React roots, so each needs its own reduced-motion, shape and size context.
+- Render Fluid components from React, not straight from `.astro` when they take element children: Astro passes children as static HTML, so `asChild` silently renders a bare link. Wrap them in a small `.tsx` component, as [`TopicTags.tsx`](src/components/TopicTags.tsx) does; it renders without hydration.
+- Colors come from Taste roles or the Fluid roles mapped onto them, never raw values and never `--color-paper-*` in chrome.
 
-| If you need | Use |
-| --- | --- |
-| Main canvas, input, modal panel, selected row | `--color-page` |
-| Sidebar canvas, neutral hover on paper | `--color-surface` |
-| Decorative divider or card rule | `--color-line` |
-| A visible boundary for a control | `--color-line-control` |
-| Headline, body, focus outline, primary fill | `--color-text` |
-| Metadata, supporting text, placeholder | `--color-text-muted` |
-| Filled-action hover / text on a filled action | `--color-fill-hover` / `--color-page` |
-| Current or selected label, active dot, link hover | `--color-accent`, never a filled action |
-| Current primary navigation row, selected Evidence wall filter | `--color-selection` (ink blue mixed with paper) |
-| Error or destructive action | `--color-error` |
-| Modal backdrop | `--color-backdrop` (40% ink) |
+## Shell: Sidebar
 
-Use `--radius-control` (4px) for controls, `--radius-panel` (12px) for modals and `--radius-artifact` (0) for artifacts. Keep photos and screenshots square.
+[`SiteShell.tsx`](src/components/shell/SiteShell.tsx) is the only layout, rendered by [`Base.astro`](src/layouts/Base.astro) as a `client:load` island around the page slot. It composes `SidebarProvider` → `Sidebar variant="inset"` → `SidebarInset`, with `SidebarTrigger` and `Breadcrumb` in the inset's toolbar.
 
-Use `--font-body` (self-hosted Plus Jakarta Sans Variable, with a separate italic file) for the site UI and reading. Reserve `--font-mono` (Source Code Pro) for code and numeric metadata. The live site follows Fluid's regular (400), semibold (`--weight-strong`, 550), and display (`--weight-display`, 700) weights. Pair them with the role tokens from `global.css`: display 28/34px (24/30px narrow), section 20/26px, card title 16/22px, subtitle 14/20px, and caption 13/18px. Keep reading copy and search fields at 16px. Keep captions in sentence case; don't add tracking or an eyebrow to establish hierarchy.
+- Add a destination as a `SidebarMenuItem` > `SidebarMenuButton asChild icon={…}` around an `<a>`. The current page gets `aria-current="page"`; a detail page marks its section with `location`.
+- Controls scoped to one page join the sidebar through `Base`'s props (the index passes `topics`). Filters are `SidebarMenuButton` with `aria-pressed` and `aria-current={undefined}`, plus a `SidebarMenuBadge` count. Search is the registry `SidebarSearchField` block.
+- Below 768px the same sidebar is Fluid's drawer. Don't add a second mobile menu. `SiteShell` returns focus after the drawer closes; the `<noscript>` style in `Base.astro` is the no-JS fallback.
+- The breadcrumb marks a section as the current page only on that section's own URL; inside it (a save, a topic) the section is a link.
 
-## Sidebar and archive
+## Buttons: Button
 
-[`Base.astro`](src/layouts/Base.astro) owns site navigation. Put links in its primary nav, not in a second header or an icon-only rail. Follow the [Fluid Sidebar Menu](https://www.fluidfunctionalism.com/docs/sidebar): the current destination has its own filled row and `aria-current`; hover travels independently and keyboard focus keeps a visible ring. `sidebar-search` and `sidebar-filters` are optional slots for controls scoped to the current page; they do not affect the other routes. On the index, topic buttons use `aria-pressed` and a blue dot. Keep text labels even when icons are present.
+Use `Button` for in-place actions. Use `Button asChild` around an `<a>` when the action navigates; never `onClick={() => location.assign(…)}`. Variants: `primary`, `secondary`, `tertiary`, `ghost`, `destructive`. Nothing else exists.
 
-Use a single moving highlight for each contiguous mouse-hover group. Native keyboard focus still uses a visible outline; don't simulate keyboard or touch as hover. Keep label width fixed between states, and do not animate layout properties for feedback. The Astro shell uses `--duration-fast` (80ms) for control feedback and `--duration-enter` / `--duration-exit` (240/160ms) for its native preview. React islands use the spring tiers with reduced motion scoped to the island; don't add an app-wide hydration wrapper around static pages.
-
-[`SaveCard.astro`](src/components/SaveCard.astro) is the index card. Use its normal detail link to navigate and its separate Preview button to inspect in place. Don't wrap the card and its button in an anchor. The archive grid follows the space in the content pane, not viewport width: one column below 480px, two from 480px, three from 780px.
-
-## Astro controls
-
-Use `.taste-control` for a native button in the Astro shell or an action-styled link in the index. It is outlined by default. Add `.taste-control-primary` only to the main action in its surface. Use a text link for ordinary navigation and the React `Button` for interactive React islands. Keep the hit area at least 44 × 44px and give icon-only controls an accessible label.
-
-```astro
-<!-- In-place action -->
-<button class="taste-control" type="button" data-preview aria-haspopup="dialog">Preview</button>
-<!-- Not a button: this navigates to a different page -->
-<a class="taste-control taste-control-primary" data-preview-link>Read the full save</a>
 ```
-
-The home preview uses one native `<dialog>` for all cards. It copies the selected card's content, focuses Close, and returns focus to the opener when dismissed. For related content that doesn't need to block the page, use an inline disclosure instead. Never give a preview button a detail `href` or give an ordinary detail link modal behavior.
-
-## Shared React components
-
-**[Button](src/components/ui/button.tsx).** Use a native `Button` for in-place actions or `Button asChild` around an anchor for action-styled navigation. Don't put an anchor inside a native button. Pick the variant in this order:
-
-- Destructive or irreversible → `destructive`, with a specific action label.
-- Main action → `default` (filled ink; default prop). Use it once per surface.
-- Ordinary alternative → `outline`; use `secondary` for quieter neutral fills, `ghost` inside grouped controls or dialog chrome, and `link` only for underlined styling. These are the complete variants; there is no accent-filled button.
+Is it destructive or irreversible?
+ ├── Yes → variant="destructive", with a specific label
+ └── No
+      ├── The single main action of this surface? → primary (the default; one per surface)
+      ├── An icon-only control in chrome (dialog bar, toolbar)? → ghost, size="icon", aria-label + Tooltip with the same words
+      └── Otherwise → tertiary (outlined); secondary only for a quiet filled alternative
+```
 
 ```tsx
-// Correct: the inspector's main action goes to a separate route.
-<Button asChild size="lg"><a href={`/${save.slug}`}>Open dissection</a></Button>
-// Incorrect: no navigation semantics or standard link affordances.
-<Button onClick={() => location.assign(`/${save.slug}`)}>Open dissection</Button>
+// Correct: navigation keeps link semantics.
+<Button asChild><a href={`/${save.slug}/`}>Open dissection</a></Button>
+// Incorrect: "outline" and "default" no longer exist, and this hides a link in a button.
+<Button variant="outline" onClick={() => location.assign(href)}>Open</Button>
 ```
 
-Use `size="icon"` for a 44px icon control, name it with `aria-label`, and add a matching tooltip as in the inspector. Text sizes (`xs`, `sm`, `default`, `lg`) adjust padding without reducing the 44px target.
+Icons go in `leadingIcon` / `trailingIcon` (`<Button trailingIcon={ArrowRight}>`), not as children, so Fluid can space them and thicken the stroke on hover.
 
-**[Dialog](src/components/ui/dialog.tsx).** Use for a modal React interaction such as the topic inspector. Use `DialogContent` with `DialogTitle`, `DialogDescription`, and a visible `DialogClose` action. When opening from controlled state without a `DialogTrigger`, return focus to the initiating control via `onCloseAutoFocus`. Don't build a fixed `<div role="dialog">` that must implement its own focus trap and scroll lock.
+## Overlays: Dialog and Tooltip
 
-**[Tabs](src/components/ui/tabs.tsx).** Use for switching panels in the same view. Prefer the default filled selection. Arrow keys move focus; Enter or Space selects. The Evidence wall borrows the [Fluid Tabs](https://www.fluidfunctionalism.com/docs/tabs) filled indicator, spring, and stable label widths, but uses native radios: exactly one filter controls one shared result region, and arrow keys select the next option.
+Use `Dialog` for anything modal. Controlled dialogs without a `DialogTrigger` return focus with `onCloseAutoFocus` and move initial focus to the `DialogTitle` (`tabIndex={-1}`) with `onOpenAutoFocus`.
 
-**[Badge](src/components/ui/badge.tsx).** Use for short, noninteractive metadata, such as `<Badge size="compact" variant="ghost">{option.count}</Badge>` inside a filter. Use `default` for neutral labels, `secondary` or `ghost` for muted labels, `outline` when the label needs an edge, `dot` for a dot plus words, and `destructive` for a problem called out in text. `link` is an existing link-styling variant, not permission to make metadata look actionable. Don't use a badge in place of the filter button.
+- Save preview: `DialogContent size="lg"` with Fluid's built-in close button (the default `showCloseButton`).
+- Topic inspector: `DialogContent size="xl" showCloseButton={false} className="… p-0"`, because its own bar holds the stepper buttons and the close. That close is `DialogClose asChild` around a ghost icon `Button`.
+- Name every icon-only button with `aria-label` and a `Tooltip` with the same words. Put neighboring icon buttons in one `TooltipGroup`, all with the same `side`.
 
-Use [`springs.ts`](src/components/ui/springs.ts) for React motion: `fast` for hover and selection, `moderate` for short travel, `slow` for large surfaces; use the corresponding shorter exit. [`useFluidHover`](src/components/ui/fluid-hover.tsx) supplies one highlight per group: place it in a positioned, isolated container and mark its direct interactive children with `data-fluid-item`. Don't layer a second row hover fill under it.
+## Choosing and switching: Card and Tabs
+
+- One choice that re-sorts the page, with a description per option → `CardGroup columns={2} separated border="outlined"` of `Card onClick selected` (the topic intent picker). Fluid sets `aria-pressed` only on the selected card, so `TopicArchive` marks the rest `false` after each change.
+- A list of saves → `CardGroup separated border="outlined"` of `Card href label`. Secondary actions go in `CardFooter` so they sit above the stretched link.
+- One filter controlling one result region → `Tabs` + `TabsItem label`, with the region in a `TabsPanel` sharing `idPrefix` (Evidence wall).
+
+## Custom UI with no Fluid equivalent
+
+These stay hand-built. Each is a reading or editorial element, not a lookalike control:
+
+- **Evidence wall tiles** (`TopicArchive.tsx`). A CSS-columns masonry of links that open the inspector but still navigate on modifier-click. `CardGroup` is a fixed grid and `Card.onClick` receives no event, so it can't preserve the link.
+- **Topic list, Notes list, detail-page table of contents and previous/next links** (`.astro` pages). Static navigation with no state; a scroll spy marks the current section.
+- **Quoted demos** (`src/components/demos/`). They reproduce the studied interface, including its own controls (the Ledger's Undo buttons and the popover samples). Everything else that is pressable in them, the press samples, speed, Replay and Copy, is Fluid `Button`.
 
 ## Verify
 
-Check keyboard focus, dismissal and return focus, and the OS reduced-motion preference. Compare screenshots at 390px and 1440px; also check 320px and a tablet-width view with the sidebar open. Run `npm run build` before handoff.
+Check keyboard focus, dismissal and focus return for both dialogs and the drawer, and reduced motion (slides and scales drop, fades stay). Compare screenshots at 390px and 1440px, plus 320px and the drawer open. Run `npm run build` before handoff.

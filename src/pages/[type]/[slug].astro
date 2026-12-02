@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import TopicTags from '../../components/TopicTags';
 import LedgerDemo from '../../components/demos/LedgerDemo';
 import AnimTipsDemo from '../../components/demos/AnimTipsDemo.astro';
 import PaletteTable from '../../components/demos/PaletteTable.astro';
@@ -33,9 +34,7 @@ const tcls: Record<string, string> = { component: 't-piece', blog: 't-read', web
         <h1>{save.title}</h1>
         <p>{save.why}</p>
         {save.source && <a class="src" href={save.source} target="_blank" rel="noopener">source ↗</a>}
-        <div class="tagrow">
-          {save.topics.map((t) => <a href={`/topics/${t}/`}>{TOPICS[t][0]}</a>)}
-        </div>
+        <TopicTags topics={save.topics.map((t) => ({ href: `/topics/${t}/`, label: TOPICS[t][0] }))} />
       </div>
       {save.sections.map((s, j) => (
         <section class={`sec4${s.key === 'skill' ? ' skillsec' : ''}`} id={`sec-${j}`}>
