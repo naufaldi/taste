@@ -17,7 +17,7 @@ const prev = SAVES[(i - 1 + SAVES.length) % SAVES.length];
 const next = SAVES[(i + 1) % SAVES.length];
 const tcls: Record<string, string> = { component: 't-piece', blog: 't-read', website: 't-web', color: 't-color', source: 't-source' };
 ---
-<Base title={save.title} active="Index" desc={save.why}>
+<Base title={save.title} active="Index" desc={save.why} article={save.type === 'source' ? undefined : { source: save.source }}>
   <div class="page4">
     <nav class="toc" aria-label="Sections">
       <a class="back" href="/">← Index</a>
@@ -34,7 +34,7 @@ const tcls: Record<string, string> = { component: 't-piece', blog: 't-read', web
         <p>{save.why}</p>
         {save.source && <a class="src" href={save.source} target="_blank" rel="noopener">source ↗</a>}
         <div class="tagrow">
-          {save.topics.map((t) => <a href={`/topics/${t}`}>{TOPICS[t][0]}</a>)}
+          {save.topics.map((t) => <a href={`/topics/${t}/`}>{TOPICS[t][0]}</a>)}
         </div>
       </div>
       {save.sections.map((s, j) => (
@@ -51,8 +51,8 @@ const tcls: Record<string, string> = { component: 't-piece', blog: 't-read', web
         </section>
       ))}
       <div class="pn">
-        <a href={`/${prev.slug}`}><small>← previous</small><b>{prev.title}</b></a>
-        <a href={`/${next.slug}`}><small>next →</small><b>{next.title}</b></a>
+        <a href={`/${prev.slug}/`}><small>← previous</small><b>{prev.title}</b></a>
+        <a href={`/${next.slug}/`}><small>next →</small><b>{next.title}</b></a>
       </div>
     </article>
   </div>

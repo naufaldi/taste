@@ -5,7 +5,7 @@ import SaveCard from '../components/SaveCard.astro';
 import { SAVES, TOPICS, TOPIC_ORDER } from '../data/saves';
 const icons = { all: Grid2X2, motion: Focus, micro: MousePointer2, color: Palette, type: Type, layout: LayoutTemplate, components: AppWindow, surfaces: Layers2 };
 ---
-<Base title="Index" active="Index" desc="A public notebook of well-made interface details, and why they work.">
+<Base title="Interface design notebook" active="Index" desc="Naufaldi’s public notebook of interface design examples, with notes on how they work, their color and motion, and what to reuse.">
   <form slot="sidebar-search" class="archive-search" role="search" autocomplete="off" hidden>
     <label class="sr-only" for="save-search">Search saves</label>
     <Search size={16} aria-hidden="true" />
@@ -21,7 +21,7 @@ const icons = { all: Grid2X2, motion: Focus, micro: MousePointer2, color: Palett
         const Icon = icons[topic as keyof typeof icons];
         const count = all ? SAVES.length : SAVES.filter((save) => save.topics.includes(topic)).length;
         return (
-          <button type="button" class="sidebar-row" data-topic={topic} data-label={label} data-fluid-row aria-pressed={String(all)}>
+          <button type="button" class="sidebar-row" data-topic={topic} data-label={label} data-fluid-row aria-pressed={all ? 'true' : 'false'}>
             <Icon size={16} aria-hidden="true" />
             <span>{all ? 'All' : label}</span>
             <span class="topic-count" aria-hidden="true">{count}</span>

@@ -41,7 +41,7 @@ const learnings = L.map(([title, detail, sourceSlug]) => ({
 const paletteTokens = LINEAR_TOKENS.map(([token, color, share]) => ({ token, color, share }));
 ---
 <Base title={TOPICS[topic][0]} active="Topics" desc={TOPICS[topic][1]}>
-  <a class="topic-back" href="/topics">← Topics</a>
+  <a class="topic-back" href="/topics/">← Topics</a>
   <div class="hero">
     <h1>{TOPICS[topic][0]}</h1>
     <p class="lede">{TOPICS[topic][1]}</p>

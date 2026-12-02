@@ -6,7 +6,7 @@ interface Props { save: Save }
 const { save } = Astro.props;
 const label = save.type[0].toUpperCase() + save.type.slice(1);
 const topics = save.topics.map((topic) => TOPICS[topic][0]).join(' · ');
-const href = `/${save.slug}`;
+const href = `/${save.slug}/`;
 ---
 <article class="save-card" data-save data-tags={save.topics.join(' ')} data-search={`${save.title} ${save.why} ${label} ${topics}`.toLowerCase()}>
   <a class="save-cover" href={href} tabindex="-1" aria-label={`Read ${save.title}`}>

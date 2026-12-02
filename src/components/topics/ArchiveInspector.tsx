@@ -102,7 +102,7 @@ export default function ArchiveInspector({
             <span className="sr-only" role="status">{save.title}</span>
 
             <div className="topic-inspector-actions">
-              <Button asChild size="lg"><a href={`/${save.slug}`}>Open dissection</a></Button>
+              <Button asChild size="lg"><a href={`/${save.slug}/`}>Open dissection</a></Button>
               {save.source && (
                 <Button asChild variant="outline" size="lg">
                   <a href={save.source} target="_blank" rel="noopener noreferrer">

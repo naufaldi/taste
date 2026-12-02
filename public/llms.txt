@@ -1,12 +1,16 @@
 # taste
 
-A public notebook of well-made interface details, and why they work.
+> Naufaldi’s public notebook of interface design examples and why they work.
 
-## Routes
+Topic pages connect lessons to the examples they came from. Individual saves explain what Naufaldi observed and link to the original work when available. Use those pages to distinguish Taste’s analysis from the original source.
 
-- / — the save archive
-- /topics — topics and what they teach
-- /notes — longer notes connecting several saves
-- /about — why the site exists
+## Start here
 
-Save detail pages live under /component, /blog, /color, /website, and /source.
+- [Save archive](https://taste.naufaldi.com/): Browse all interface examples and reference sites.
+- [Topics](https://taste.naufaldi.com/topics/): Browse lessons and supporting examples by interface topic.
+- [About](https://taste.naufaldi.com/about/): Why Naufaldi keeps this notebook.
+
+## Examples
+
+- [Motion](https://taste.naufaldi.com/topics/motion/): Lessons on easing, duration, scale, and how motion explains a change.
+- [Agent Ledger](https://taste.naufaldi.com/component/agent-ledger/): A case study in per-change undo and previews of dependent actions.

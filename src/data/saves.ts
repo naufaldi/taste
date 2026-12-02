@@ -176,7 +176,7 @@ export const SAVES: Save[] = [
     sections: [
       sec('overview', 'Overview', `<img class="heroimg" src="/thumbs/t_linear.jpg" alt="" width="640" height="400" decoding="async" /><p class="lead" style="margin-top:18px">Confident because so little is on the page: one headline, one action, and a dark theme without gradients.</p>`),
       sec('layout', 'Layout', `<div class="xgrid"><div class="box xc"><div class="xh">Structure</div><ol class="mono"><li>Nav: logo left, links right, one solid CTA</li><li>Hero: 2-line headline + 1 line of support text</li><li>Product screenshot as the 2nd section</li></ol></div><div class="box xc"><div class="xh">Grid</div><p class="todo">your note: container width, columns, section spacing</p></div></div>`),
-      { key: 'color', title: 'Color', html: darkDemo + `<p style="margin-top:12px"><a class="ul hitlink" href="/color/linear-dark">Full palette breakdown →</a></p>` },
+      { key: 'color', title: 'Color', html: darkDemo + `<p style="margin-top:12px"><a class="ul hitlink" href="/color/linear-dark/">Full palette breakdown →</a></p>` },
       sec('type', 'Type', `<div class="box" style="padding:24px"><div style="font:400 40px/1.05 var(--font-serif);letter-spacing:-.015em">Large, tight headline</div><p class="mute" style="margin-top:10px">Support text, muted and much smaller.</p></div><p class="mono mute" style="margin-top:10px">Headline ~4× body · tight tracking · only 2 sizes above the fold</p>`),
       sec('why', 'Why it’s great', great([
         ['One thing to read, one thing to click', 'Nothing competes with the headline.'],
