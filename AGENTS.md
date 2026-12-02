@@ -17,7 +17,8 @@ npm run dev -- --host 127.0.0.1
 
 ## House style
 
-`docs/style/` (`ui.md`, `writing.md`, `code.md`, `git.md`) is the shared house style. Copy changes to those files across every repo; site-only rules go in `docs/site-contract.md` and implementation decisions in `design.md`.
+- For Taste UI work, load the project [Fluid Functionalism skill](.agents/skills/fluid-functionalism/SKILL.md) and read [DESIGN.md](DESIGN.md) and [UI.md](UI.md). Follow Taste's local component and token rules instead of installing registry components over them.
+- `docs/style/` (`ui.md`, `writing.md`, `code.md`, `git.md`) is the shared house style. Copy changes to those files across every repo; put Taste-only UI exceptions in `DESIGN.md` and other site rules in `docs/site-contract.md`.
 
 ## Documentation
 

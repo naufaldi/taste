@@ -1,6 +1,6 @@
 # taste: site contract
 
-What is specific to taste.naufaldi.com. The shared look is in [docs/style/ui.md](style/ui.md). Site implementation decisions are in [design.md](../design.md).
+What is specific to taste.naufaldi.com. Taste's UI implementation is in [DESIGN.md](../DESIGN.md) and [UI.md](../UI.md); the shared foundation is in [docs/style/ui.md](style/ui.md).
 
 ## Audience and task
 
@@ -8,10 +8,9 @@ Designers, engineers and future agents who want to inspect well-made interface d
 
 ## How the shared frame applies
 
-- Mark: `taste / naufaldi`, text-only.
-- Navigation: Index, Topics, Notes, About. This matches the shared four-item limit.
-- Index order: hero, topic filters, save archive, footer. This is an archive index, not a product landing page.
-- Footer: `taste.naufaldi.com` on the left; one external link to the source notes on the right.
+- Mark: `taste / naufaldi` next to the archive glyph.
+- Navigation: Index, Topics, Notes, About. The sidebar also carries the domain and the external link to the source notes.
+- The index is a searchable archive, not a landing page. Its sidebar holds the search and topic filters; the main pane holds the introduction and saves.
 - Page titles: `<Page> · taste` in the document head.
 
 ## Accent on this site

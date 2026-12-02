@@ -1,4 +1,5 @@
 ---
+import { Archive, BookOpen, Grid2X2, Info, LibraryBig, PanelLeft } from 'lucide-react';
 import '../styles/global.css';
 interface Props {
   title: string;
@@ -6,14 +7,15 @@ interface Props {
   desc?: string;
 }
 const { title, active = '', desc = 'A public notebook of well-made things, and why they’re great.' } = Astro.props;
-const nav: [string, string][] = [
-  ['Index', '/'],
-  ['Topics', '/topics'],
-  ['Notes', '/notes'],
-  ['About', '/about'],
-];
+const nav = [
+  ['Index', '/', Grid2X2],
+  ['Topics', '/topics', LibraryBig],
+  ['Notes', '/notes', BookOpen],
+  ['About', '/about', Info],
+] as const;
 const site = Astro.site ?? new URL('https://taste.naufaldi.com');
 const canonical = new URL(Astro.url.pathname, site).toString();
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const ogImage = new URL('/og.png', site).toString();
 ---
 <html lang="en">
@@ -25,7 +27,7 @@ const ogImage = new URL('/og.png', site).toString();
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="preload" href="/fonts/manrope-latin-variable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/plus-jakarta-sans-latin-variable.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/source-code-pro-latin-variable.woff2" as="font" type="font/woff2" crossorigin />
     <meta name="description" content={desc} />
     <link rel="canonical" href={canonical} />
@@ -45,19 +47,68 @@ const ogImage = new URL('/og.png', site).toString();
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <div class="site-shell">
-      <header class="site-header">
-        <a class="logo" href="/">taste <span>/ naufaldi</span></a>
-        <nav class="site-nav" aria-label="Primary">
-          {nav.map(([n, h]) => <a href={h} class={n === active ? 'on' : ''} aria-current={n === active ? 'page' : undefined}>{n}</a>)}
-        </nav>
+      <header class="site-toolbar">
+        <button type="button" class="taste-control" id="sidebar-toggle" aria-controls="site-sidebar" aria-expanded="true" hidden>
+          <PanelLeft size={16} aria-hidden="true" /> Sidebar
+        </button>
+        <div class="site-path">Taste {active && <><span aria-hidden="true">/</span><strong>{active}</strong></>}</div>
       </header>
-      <main id="main">
-        <slot />
-      </main>
-      <footer class="site-footer">
-        <span>taste.naufaldi.com</span>
-        <a href="https://naufaldi.com/blogs" rel="noopener">skills (from blogs) ↗</a>
-      </footer>
+      <aside class="site-sidebar" id="site-sidebar" aria-label="Taste sidebar">
+        <a class="logo" href="/">
+          <span class="site-mark"><Archive size={20} aria-hidden="true" /></span>
+          <span>taste <span class="logo-byline">/ naufaldi</span></span>
+        </a>
+        <slot name="sidebar-search" />
+        <nav class="sidebar-list" aria-label="Primary" data-fluid-list>
+          <span class="fluid-highlight" aria-hidden="true"></span>
+          {nav.map(([name, href, Icon]) => (
+            <a href={href} class="sidebar-row" data-fluid-row aria-current={path === href ? 'page' : name === active ? 'location' : undefined}>
+              <Icon size={16} aria-hidden="true" />
+              <span class="fluid-weight-label"><span aria-hidden="true">{name}</span><span>{name}</span></span>
+            </a>
+          ))}
+        </nav>
+        <slot name="sidebar-filters" />
+        <footer class="site-footer">
+          <span>taste.naufaldi.com</span>
+          <a href="https://naufaldi.com/blogs" rel="noopener">skills (from blogs) ↗</a>
+        </footer>
+      </aside>
+      <main id="main" class="site-content" tabindex="-1"><slot /></main>
     </div>
+    <script>
+      const sidebar = document.querySelector<HTMLElement>('#site-sidebar')!;
+      const toggle = document.querySelector<HTMLButtonElement>('#sidebar-toggle')!;
+      const narrow = matchMedia('(max-width: 767px)');
+
+      function setSidebar(open: boolean) {
+        if (!open && sidebar.contains(document.activeElement)) toggle.focus();
+        sidebar.hidden = !open;
+        toggle.setAttribute('aria-expanded', String(open));
+      }
+
+      toggle.hidden = false;
+      setSidebar(!narrow.matches);
+      narrow.addEventListener('change', () => setSidebar(!narrow.matches));
+      toggle.addEventListener('click', () => setSidebar(sidebar.hidden));
+      sidebar.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || !narrow.matches) return;
+        setSidebar(false);
+      });
+
+      for (const list of document.querySelectorAll<HTMLElement>('[data-fluid-list]')) {
+        const highlight = list.querySelector<HTMLElement>('.fluid-highlight')!;
+        list.addEventListener('pointerover', (event) => {
+          if (event.pointerType !== 'mouse' || !(event.target instanceof Element)) return;
+          const row = event.target.closest<HTMLElement>('[data-fluid-row]');
+          if (!row) return;
+          highlight.style.transform = `translateY(${row.offsetTop}px)`;
+          // Commit the first position before enabling travel between rows.
+          if (!highlight.hasAttribute('data-visible')) highlight.getBoundingClientRect();
+          highlight.dataset.visible = '';
+        });
+        list.addEventListener('pointerleave', () => delete highlight.dataset.visible);
+      }
+    </script>
   </body>
 </html>

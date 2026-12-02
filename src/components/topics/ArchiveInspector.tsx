@@ -1,5 +1,8 @@
-import { useRef, type KeyboardEvent, type RefObject } from 'react';
+import { useRef, type RefObject } from 'react';
 import { ArrowLeft, ArrowRight, ExternalLink, X } from 'lucide-react';
+import { Tooltip } from 'radix-ui';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import ArchiveArtifact from './ArchiveArtifact';
 import type { ArchiveSave, PaletteToken, TopicLearning } from './archive-utils';
 import { guidanceFor, hostOf, kindLabelFor } from './archive-utils';
@@ -8,75 +11,83 @@ interface ArchiveInspectorProps {
   save: ArchiveSave;
   paletteTokens: PaletteToken[];
   lessons: TopicLearning[];
-  closing: boolean;
+  open: boolean;
   close: () => void;
-  step: (direction: number) => void;
-  closeButtonRef: RefObject<HTMLButtonElement | null>;
+  step?: (direction: number) => void;
+  triggerRef: RefObject<HTMLAnchorElement | null>;
 }
-
-const focusableSelector = 'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
 
 export default function ArchiveInspector({
   save,
   paletteTokens,
   lessons,
-  closing,
+  open,
   close,
   step,
-  closeButtonRef,
+  triggerRef,
 }: ArchiveInspectorProps) {
-  const dialogRef = useRef<HTMLElement | null>(null);
+  const title = useRef<HTMLHeadingElement>(null);
   const guidance = guidanceFor(save);
   const connectedLessons = lessons.filter((learning) => learning.sourceSlug === save.slug);
 
-  const trapFocus = (event: KeyboardEvent<HTMLElement>) => {
-    if (event.key !== 'Tab' || !dialogRef.current) return;
-
-    const focusable = [...dialogRef.current.querySelectorAll<HTMLElement>(focusableSelector)]
-      .filter((element) => !element.hasAttribute('disabled') && element.offsetParent !== null);
-    if (!focusable.length) return;
-
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    const active = document.activeElement;
-
-    if (event.shiftKey && (active === first || !dialogRef.current.contains(active))) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && active === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  };
-
   return (
-    <div
-      className={`topic-inspector-layer${closing ? ' closing' : ''}`}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) close();
-      }}
-    >
-      <article
+    <Dialog open={open} onOpenChange={(next) => { if (!next) close(); }}>
+      <DialogContent
         className="topic-inspector"
-        role="dialog"
         aria-modal="true"
-        aria-labelledby="topic-inspector-title"
-        aria-describedby="topic-inspector-summary"
-        ref={dialogRef}
-        onKeyDown={trapFocus}
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          title.current?.focus({ preventScroll: true });
+        }}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          triggerRef.current?.focus({ preventScroll: true });
+        }}
+        onKeyDown={(event) => {
+          if (!step || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+          if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+          event.preventDefault();
+          step(event.key === 'ArrowLeft' ? -1 : 1);
+        }}
       >
         <div className="topic-inspector-chrome">
-          <div className="topic-inspector-steppers" aria-label="Reference navigation">
-            <button type="button" aria-label="Previous reference" onClick={() => step(-1)}>
-              <ArrowLeft size={18} strokeWidth={1.8} aria-hidden="true" />
-            </button>
-            <button type="button" aria-label="Next reference" onClick={() => step(1)}>
-              <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />
-            </button>
-          </div>
-          <button type="button" className="topic-inspector-close" aria-label="Close inspector" onClick={close} ref={closeButtonRef}>
-            <X size={19} strokeWidth={1.8} aria-hidden="true" />
-          </button>
+          <Tooltip.Provider delayDuration={350} disableHoverableContent>
+            {step && (
+              <div className="topic-inspector-steppers" role="group" aria-label="Reference navigation">
+                {[
+                  { label: 'Previous reference', Icon: ArrowLeft, direction: -1 },
+                  { label: 'Next reference', Icon: ArrowRight, direction: 1 },
+                ].map(({ label, Icon, direction }) => (
+                  <Tooltip.Root key={label}>
+                    <Tooltip.Trigger asChild>
+                      <Button variant="ghost" size="icon" aria-label={label} onClick={() => step(direction)}>
+                        <Icon strokeWidth={1.8} aria-hidden="true" />
+                      </Button>
+                    </Tooltip.Trigger>
+                    <Tooltip.Portal>
+                      <Tooltip.Content className="topic-inspector-tooltip" side="bottom" sideOffset={4} onEscapeKeyDown={close}>
+                        {label}
+                      </Tooltip.Content>
+                    </Tooltip.Portal>
+                  </Tooltip.Root>
+                ))}
+              </div>
+            )}
+            <Tooltip.Root>
+              <Tooltip.Trigger asChild>
+                <DialogClose asChild>
+                  <Button variant="ghost" size="icon" className="topic-inspector-close" aria-label="Close inspector">
+                    <X strokeWidth={1.8} aria-hidden="true" />
+                  </Button>
+                </DialogClose>
+              </Tooltip.Trigger>
+              <Tooltip.Portal>
+                <Tooltip.Content className="topic-inspector-tooltip" side="bottom" sideOffset={4} onEscapeKeyDown={close}>
+                  Close inspector
+                </Tooltip.Content>
+              </Tooltip.Portal>
+            </Tooltip.Root>
+          </Tooltip.Provider>
         </div>
 
         <div className="topic-inspector-body">
@@ -86,15 +97,18 @@ export default function ArchiveInspector({
 
           <div className="topic-inspector-copy">
             <span className="topic-inspector-kind">{kindLabelFor(save)}</span>
-            <h2 id="topic-inspector-title">{save.title}</h2>
-            <p id="topic-inspector-summary" className="topic-inspector-summary">{save.why}</p>
+            <DialogTitle ref={title} tabIndex={-1}>{save.title}</DialogTitle>
+            <DialogDescription className="topic-inspector-summary">{save.why}</DialogDescription>
+            <span className="sr-only" role="status">{save.title}</span>
 
             <div className="topic-inspector-actions">
-              <a className="topic-action-primary" href={`/${save.slug}`}>Open dissection</a>
+              <Button asChild size="lg"><a href={`/${save.slug}`}>Open dissection</a></Button>
               {save.source && (
-                <a className="topic-action-secondary" href={save.source} target="_blank" rel="noopener noreferrer">
-                  Original <ExternalLink size={16} strokeWidth={1.8} aria-hidden="true" />
-                </a>
+                <Button asChild variant="outline" size="lg">
+                  <a href={save.source} target="_blank" rel="noopener noreferrer">
+                    Original <ExternalLink strokeWidth={1.8} aria-hidden="true" />
+                  </a>
+                </Button>
               )}
             </div>
 
@@ -139,7 +153,7 @@ export default function ArchiveInspector({
 
           </div>
         </div>
-      </article>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

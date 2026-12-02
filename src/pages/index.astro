@@ -1,34 +1,151 @@
 ---
+import { AppWindow, ArrowRight, BookOpen, ChevronDown, Focus, Grid2X2, Layers2, LayoutTemplate, MousePointer2, Palette, Search, Type, X } from 'lucide-react';
 import Base from '../layouts/Base.astro';
 import SaveCard from '../components/SaveCard.astro';
 import { SAVES, TOPICS, TOPIC_ORDER } from '../data/saves';
-const count = (t: string) => SAVES.filter((s) => s.topics.includes(t)).length;
+const icons = { all: Grid2X2, motion: Focus, micro: MousePointer2, color: Palette, type: Type, layout: LayoutTemplate, components: AppWindow, surfaces: Layers2 };
 ---
 <Base title="Index" active="Index" desc="A public notebook of well-made interface details, and why they work.">
+  <form slot="sidebar-search" class="archive-search" role="search" autocomplete="off" hidden>
+    <label class="sr-only" for="save-search">Search saves</label>
+    <Search size={16} aria-hidden="true" />
+    <input id="save-search" type="search" enterkeyhint="search" placeholder="Search saves" />
+  </form>
+  <details slot="sidebar-filters" class="archive-filters" open hidden>
+    <summary>Filter by topic <ChevronDown size={16} aria-hidden="true" /></summary>
+    <div class="sidebar-list" role="group" aria-label="Filter by topic" data-fluid-list>
+      <span class="fluid-highlight" aria-hidden="true"></span>
+      {['all', ...TOPIC_ORDER].map((topic) => {
+        const all = topic === 'all';
+        const label = all ? 'All saves' : TOPICS[topic][0];
+        const Icon = icons[topic as keyof typeof icons];
+        const count = all ? SAVES.length : SAVES.filter((save) => save.topics.includes(topic)).length;
+        return (
+          <button type="button" class="sidebar-row" data-topic={topic} data-label={label} data-fluid-row aria-pressed={String(all)}>
+            <Icon size={16} aria-hidden="true" />
+            <span>{all ? 'All' : label}</span>
+            <span class="topic-count" aria-hidden="true">{count}</span>
+          </button>
+        );
+      })}
+    </div>
+  </details>
   <div class="hero">
     <h1>Well-made things, and <em>why</em> they’re great.</h1>
     <p class="lede">I train my eye here. Each save is taken apart: how it works, the color, the motion, what I’d steal.</p>
   </div>
-  <div class="chips" role="group" aria-label="Topics">
-    <button type="button" class="chipb on" data-t="all" aria-pressed="true">All<sup>{SAVES.length}</sup></button>
-    {TOPIC_ORDER.map((t) => <button type="button" class="chipb" data-t={t} aria-pressed="false">{TOPICS[t][0]}<sup>{count(t)}</sup></button>)}
-  </div>
-  <div class="save-grid" id="grid">
-    {SAVES.map((s) => <SaveCard save={s} />)}
-  </div>
+  <section class="save-archive" aria-labelledby="archive-heading">
+    <header class="archive-heading">
+      <h2 id="archive-heading" tabindex="-1">All saves</h2>
+      <p id="archive-count" role="status">{SAVES.length} saves</p>
+    </header>
+    <div class="save-grid">
+      {SAVES.map((save) => <SaveCard save={save} />)}
+    </div>
+    <div id="archive-empty" class="archive-empty" hidden>
+      <h3>No matching saves</h3>
+      <p>Try another search or topic.</p>
+      <button class="taste-control" type="button">Reset filters</button>
+    </div>
+  </section>
+  <dialog class="save-preview" aria-labelledby="preview-title" closedby="any">
+    <header>
+      <span><BookOpen size={16} aria-hidden="true" /> Save preview</span>
+      <form method="dialog"><button class="taste-control" type="submit" autofocus><X size={16} aria-hidden="true" /> Close</button></form>
+    </header>
+    <div class="save-cover" data-preview-cover></div>
+    <div class="save-copy">
+      <p data-preview-type></p>
+      <h2 id="preview-title"></h2>
+      <p data-preview-summary></p>
+      <p data-preview-topics></p>
+      <a class="taste-control taste-control-primary" data-preview-link>Read the full save <ArrowRight size={16} aria-hidden="true" /></a>
+    </div>
+  </dialog>
   <script>
-    document.querySelectorAll('.chipb').forEach((b) => {
-      b.addEventListener('click', () => {
-        document.querySelectorAll('.chipb').forEach((x) => {
-          x.classList.toggle('on', x === b);
-          x.setAttribute('aria-pressed', String(x === b));
-        });
-        const t = (b as HTMLElement).dataset.t;
-        document.querySelectorAll('.save-card').forEach((c) => {
-          const tags = ((c as HTMLElement).dataset.tags ?? '').split(' ');
-          (c as HTMLElement).style.display = t === 'all' || tags.includes(t!) ? '' : 'none';
-        });
+    const search = document.querySelector<HTMLInputElement>('#save-search')!;
+    const filters = document.querySelector<HTMLDetailsElement>('.archive-filters')!;
+    const topics = [...filters.querySelectorAll<HTMLButtonElement>('[data-topic]')];
+    const saves = [...document.querySelectorAll<HTMLElement>('[data-save]')];
+    const heading = document.querySelector<HTMLElement>('#archive-heading')!;
+    const count = document.querySelector('#archive-count')!;
+    const empty = document.querySelector<HTMLElement>('#archive-empty')!;
+    const sidebar = document.querySelector<HTMLElement>('#site-sidebar')!;
+    const sidebarToggle = document.querySelector<HTMLButtonElement>('#sidebar-toggle')!;
+    const dialog = document.querySelector<HTMLDialogElement>('.save-preview')!;
+    const previewLink = dialog.querySelector<HTMLAnchorElement>('[data-preview-link]')!;
+    const narrow = matchMedia('(max-width: 767px)');
+    let active = topics[0];
+    let opener: HTMLButtonElement;
+
+    function updateArchive() {
+      const topic = active.dataset.topic!;
+      const query = search.value.trim().toLowerCase();
+      let visible = 0;
+      for (const button of topics) button.setAttribute('aria-pressed', String(button === active));
+      for (const save of saves) {
+        const matchesTopic = topic === 'all' || save.dataset.tags!.split(' ').includes(topic);
+        save.hidden = !matchesTopic || !save.dataset.search!.includes(query);
+        if (!save.hidden) visible++;
+      }
+      heading.textContent = active.dataset.label!;
+      count.textContent = `${visible} ${visible === 1 ? 'save' : 'saves'}`;
+      empty.hidden = visible > 0;
+    }
+
+    search.form!.hidden = false;
+    filters.hidden = false;
+    if (narrow.matches) filters.open = false;
+    function showResults() {
+      if (!narrow.matches || sidebar.hidden) return;
+      heading.focus({ preventScroll: true });
+      sidebarToggle.click();
+      heading.scrollIntoView({ block: 'nearest' });
+    }
+    search.form!.addEventListener('submit', (event) => {
+      event.preventDefault();
+      updateArchive();
+      showResults();
+    });
+    search.addEventListener('input', updateArchive);
+    for (const button of topics) {
+      button.addEventListener('click', () => {
+        active = button;
+        updateArchive();
+        showResults();
       });
+    }
+    empty.querySelector('button')!.addEventListener('click', () => {
+      search.value = '';
+      active = topics[0];
+      (sidebar.hidden ? sidebarToggle : search).focus();
+      updateArchive();
+    });
+    addEventListener('pageshow', updateArchive);
+
+    for (const save of saves) {
+      const button = save.querySelector<HTMLButtonElement>('[data-preview]')!;
+      button.hidden = false;
+      button.addEventListener('click', () => {
+        const title = save.querySelector<HTMLAnchorElement>('[data-save-title]')!;
+        dialog.querySelector('#preview-title')!.textContent = title.textContent;
+        for (const field of ['type', 'summary', 'topics']) {
+          dialog.querySelector(`[data-preview-${field}]`)!.textContent = save.querySelector(`[data-save-${field}]`)!.textContent;
+        }
+        const cover = [...save.querySelector('.save-cover')!.children].map((child) => {
+          const copy = child.cloneNode(true);
+          if (copy instanceof HTMLImageElement) copy.loading = 'eager';
+          return copy;
+        });
+        dialog.querySelector('[data-preview-cover]')!.replaceChildren(...cover);
+        previewLink.href = title.href;
+        opener = button;
+        dialog.showModal();
+      });
+    }
+    dialog.addEventListener('close', () => opener.focus({ preventScroll: true }));
+    previewLink.addEventListener('click', (event) => {
+      if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) dialog.close();
     });
   </script>
 </Base>
