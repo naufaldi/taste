@@ -301,6 +301,8 @@
 .great span { color: var(--mute2); font-size: 14px; }
 .take { list-style: none; counter-reset: t; }
 .take li { counter-increment: t; display: grid; grid-template-columns: 34px 1fr; gap: 6px; padding: 14px 0; border-top: 1px solid var(--line); }
+/* The section heading's rule already opens the list; with its 14px margin, the first row sits like the rest. */
+.take li:first-child { border-top: 0; padding-top: 0; }
 .take li::before { content: counter(t, decimal-leading-zero); font-family: var(--font-mono); font-size: 12px; color: var(--mute2); padding-top: 3px; }
 .take b { font-weight: var(--weight-strong); display: block; }
 .take p { color: var(--mute2); font-size: 14px; margin-top: 2px; }
