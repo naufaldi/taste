@@ -59,7 +59,7 @@ function useColumns() {
 export default function SaveArchive({ saves, topicLabels, paletteTokens }: SaveArchiveProps) {
   const { query, topic } = useArchiveFilter();
   const [preview, setPreview] = useState<{ save: ArchiveCard; open: boolean } | null>(null);
-  const opener = useRef<HTMLButtonElement | null>(null);
+  const openerRef = useRef<HTMLButtonElement | null>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const { ref, columns } = useColumns();
 
@@ -101,7 +101,7 @@ export default function SaveArchive({ saves, topicLabels, paletteTokens }: SaveA
                       aria-haspopup="dialog"
                       aria-label={`Preview ${save.title}`}
                       onClick={(event) => {
-                        opener.current = event.currentTarget;
+                        openerRef.current = event.currentTarget;
                         setPreview({ save, open: true });
                       }}
                     >
@@ -133,7 +133,7 @@ export default function SaveArchive({ saves, topicLabels, paletteTokens }: SaveA
             }}
             onCloseAutoFocus={(event) => {
               event.preventDefault();
-              opener.current?.focus({ preventScroll: true });
+              openerRef.current?.focus({ preventScroll: true });
             }}
           >
             <p className="save-preview-label"><BookOpen size={16} aria-hidden="true" /> Save preview</p>

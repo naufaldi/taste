@@ -14,7 +14,7 @@ const DEPS: Record<number, number[]> = { 4: [0, 1, 2, 3], 3: [0], 2: [], 1: [], 
 const iconInk = (color: string) => (color.toLowerCase() === '#ff7a59' ? '#08090a' : '#fff');
 
 export default function LedgerDemo() {
-  const [undone, setUndone] = useState<Set<number>>(new Set());
+  const [undone, setUndone] = useState(() => new Set<number>());
   const [hover, setHover] = useState<number | null>(null);
   const [slow, setSlow] = useState(1);
 
@@ -40,7 +40,7 @@ export default function LedgerDemo() {
           const hi = hover !== null && (DEPS[hover] ?? []).includes(n);
           return (
             <div
-              key={n}
+              key={t}
               className={`lrow${hi ? (irr ? ' irr' : ' dep') : ''}${undone.has(n) ? ' undone' : ''}`}
             >
               <div className="ic" style={{ background: c, color: iconInk(c) }} aria-hidden="true">{i}</div>

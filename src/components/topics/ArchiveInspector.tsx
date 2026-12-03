@@ -26,7 +26,7 @@ export default function ArchiveInspector({
   step,
   triggerRef,
 }: ArchiveInspectorProps) {
-  const title = useRef<HTMLHeadingElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const guidance = guidanceFor(save);
   const connectedLessons = lessons.filter((learning) => learning.sourceSlug === save.slug);
 
@@ -38,7 +38,7 @@ export default function ArchiveInspector({
         className="topic-inspector p-0"
         onOpenAutoFocus={(event) => {
           event.preventDefault();
-          title.current?.focus({ preventScroll: true });
+          titleRef.current?.focus({ preventScroll: true });
         }}
         onCloseAutoFocus={(event) => {
           event.preventDefault();
@@ -84,7 +84,7 @@ export default function ArchiveInspector({
 
           <div className="topic-inspector-copy">
             <span className="topic-inspector-kind">{kindLabelFor(save)}</span>
-            <DialogTitle ref={title} tabIndex={-1}>{save.title}</DialogTitle>
+            <DialogTitle ref={titleRef} tabIndex={-1}>{save.title}</DialogTitle>
             <DialogDescription className="topic-inspector-summary">{save.why}</DialogDescription>
             <span className="sr-only" role="status">{save.title}</span>
 
