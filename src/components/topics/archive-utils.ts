@@ -6,13 +6,11 @@ export type ArchiveKindFilter = 'all' | SaveType;
 export interface ArchiveSave {
   slug: string;
   type: SaveType;
-  sub: string;
   title: string;
   source?: string;
   thumb?: string;
   palette?: boolean;
   why: string;
-  topics: string[];
   topicLabels: string[];
   hasSkill: boolean;
   relationship: 'topic' | 'proof';
@@ -146,7 +144,7 @@ const fallbackGuidance: Record<SaveType, SaveGuidance> = {
 
 export const guidanceFor = (save: ArchiveSave): SaveGuidance => guidance[save.slug] ?? fallbackGuidance[save.type];
 
-export const kindLabels: Record<SaveType, string> = {
+const kindLabels: Record<SaveType, string> = {
   blog: 'Essay',
   component: 'Interactive component',
   source: 'Reference library',

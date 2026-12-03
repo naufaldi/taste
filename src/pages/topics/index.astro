@@ -2,7 +2,6 @@
 import Base from '../../layouts/Base.astro';
 import Thumb from '../../components/Thumb.astro';
 import { SAVES, TOPICS, TOPIC_ORDER, LEARNINGS } from '../../data/saves';
-const count = (t: string) => SAVES.filter((s) => s.topics.includes(t)).length;
 ---
 <Base title="Interface design topics" active="Topics" desc="Browse saved examples and lessons on motion, micro-interactions, color, typography, layout, components, and surfaces.">
   <div class="hero">
@@ -18,7 +17,7 @@ const count = (t: string) => SAVES.filter((s) => s.topics.includes(t)).length;
           <div>
             <b>{TOPICS[t][0]}</b>
             <span class="cnt">
-              {count(t)} saves · {LEARNINGS[t] ? `${LEARNINGS[t].length} learnings` : 'no learnings yet'}
+              {saves.length} saves · {LEARNINGS[t] ? `${LEARNINGS[t].length} learnings` : 'no learnings yet'}
             </span>
           </div>
           <p>{TOPICS[t][1]}</p>

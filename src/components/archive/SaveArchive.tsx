@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { thumbSizeFor } from '@/data/thumbs';
 import { setArchiveFilter, useArchiveFilter } from './archive-store';
 
-export interface ArchiveCard {
+interface ArchiveCard {
   slug: string;
   title: string;
   kind: string;

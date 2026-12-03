@@ -15,7 +15,7 @@ export default function ArchiveArtifact({ save, paletteTokens, lessons = [], mod
   if (save.type === 'blog') {
     return (
       <div className={`topic-artifact topic-artifact-essay${detail ? ' topic-artifact-detail' : ''}`}>
-        <span>{save.hasSkill ? 'Essay · skill source' : 'Essay'}</span>
+        <span>{kindLabelFor(save)}</span>
         {lessons.length ? (
           <>
             <b>Rules extracted</b>

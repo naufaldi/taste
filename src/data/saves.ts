@@ -1,16 +1,14 @@
 export type SaveType = 'component' | 'blog' | 'website' | 'color' | 'source';
 
-export type Demo = 'ledger' | 'animtips' | 'darkdemo' | 'palette' | 'flowchart';
-
-export interface Section {
+interface Section {
   key: string;
   title: string;
   html?: string;
-  demo?: Demo;
+  demo?: 'ledger' | 'animtips' | 'darkdemo' | 'palette';
   demoFirst?: boolean;
 }
 
-export interface Save {
+interface Save {
   slug: string;
   type: SaveType;
   sub: string;
@@ -56,21 +54,20 @@ export const LEARNINGS: Record<string, [string, string, string][]> = {
   ],
 };
 
-const LTOK: [string, string, number][] = [
+export const LINEAR_TOKENS: [string, string, number][] = [
   ['bg', '#08090a', 90],
   ['surface / border', '#212324', 3],
   ['text muted', '#57595c', 2],
   ['text secondary', '#b2b4b4', 1.5],
   ['text primary', '#f7f8f8', 3.5],
 ];
-export const LINEAR_TOKENS = LTOK;
 
 const darkDemo = `<div class="box" style="background:#08090a;padding:34px;color:#f7f8f8"><div style="font:500 30px/1.1 var(--font-sans);letter-spacing:-.03em;max-width:420px">The product development system</div><p style="color:#b2b4b4;margin-top:10px">Supporting text sits one step down.</p><div style="display:flex;gap:10px;margin-top:20px"><span style="background:#f7f8f8;color:#08090a;padding:7px 14px;border-radius:99px;font-size:13px">Sign up</span><span style="border:1px solid #212324;color:#b2b4b4;padding:7px 14px;border-radius:99px;font-size:13px">Log in</span></div><div style="font-family:var(--font-mono);font-size:12px;margin-top:22px;border:1px solid #212324;background:#0b0c0d;border-radius:10px;padding:14px;color:#57595c">muted #57595c: fine for decoration, too dim for reading</div></div>`;
 
 const great = (a: [string, string][]) => `<ul class="great">${a.map(([b, p]) => `<li><b>${b}</b><span>${p}</span></li>`).join('')}</ul>`;
 
-const srcSections = (d: string, w: string): Section[] => [
-  sec('what', 'What it’s for', `<p class="lead">${w === 'motion' ? 'Motion reference.' : w === 'type' ? 'Type reference.' : 'Layout and visual reference.'}</p>`),
+const srcSections = (topic: string): Section[] => [
+  sec('what', 'What it’s for', `<p class="lead">${topic === 'motion' ? 'Motion reference.' : topic === 'type' ? 'Type reference.' : 'Layout and visual reference.'}</p>`),
   sec('when', 'When I use it', `<p class="todo">your note: what you open it for, and what you skip</p>`),
   sec('finds', 'Best finds', `<p class="todo">saves you found here show up here</p>`),
 ];
@@ -311,10 +308,10 @@ default                  → ease-out</pre>`),
       sec('try', 'Try it in your work', `<p>Compare the same line with and without a reveal. Scroll past it quickly and then jump straight to it using an anchor link. If the reveal makes the line harder to find or read, use the static version.</p>`),
     ],
   },
-  { slug: 'source/60fps', type: 'source', sub: 'Source · 60fps.design', title: '60fps.design', source: 'https://60fps.design', thumb: '/thumbs/t_60fps.jpg', why: 'iOS UI animations, frame by frame.', topics: ['motion', 'micro'], sections: srcSections('60fps.design', 'motion') },
-  { slug: 'source/inspora', type: 'source', sub: 'Source · inspora.design', title: 'Inspora', source: 'https://www.inspora.design/', thumb: '/thumbs/t_inspora.jpg', why: 'Websites, logos, app icons.', topics: ['layout'], sections: srcSections('inspora.design', 'layout') },
-  { slug: 'source/fontinlogo', type: 'source', sub: 'Source · fontinlogo.com', title: 'Font in Logo', source: 'https://fontinlogo.com', thumb: '/thumbs/t_fontinlogo.jpg', why: 'What font is that logo?', topics: ['type'], sections: srcSections('fontinlogo.com', 'type') },
-  { slug: 'source/motionsites', type: 'source', sub: 'Source · motionsites.ai', title: 'MotionSites', source: 'https://motionsites.ai', thumb: '/thumbs/t_motionsites.jpg', why: 'Website prompts and motion sections for AI tools.', topics: ['motion', 'layout'], sections: srcSections('motionsites.ai', 'motion') },
-  { slug: 'source/recent', type: 'source', sub: 'Source · recent.design', title: 'Recent (formerly Godly)', source: 'https://recent.design', thumb: '/thumbs/t_recent.jpg', why: 'Web design gallery. godly.website redirects here.', topics: ['layout'], sections: srcSections('recent.design', 'layout') },
-  { slug: 'source/landdding', type: 'source', sub: 'Source · landdding.com', title: 'Landdding', source: 'https://landdding.com', thumb: '/thumbs/t_landdding.jpg', why: 'New landing pages daily.', topics: ['layout'], sections: srcSections('landdding.com', 'layout') },
+  { slug: 'source/60fps', type: 'source', sub: 'Source · 60fps.design', title: '60fps.design', source: 'https://60fps.design', thumb: '/thumbs/t_60fps.jpg', why: 'iOS UI animations, frame by frame.', topics: ['motion', 'micro'], sections: srcSections('motion') },
+  { slug: 'source/inspora', type: 'source', sub: 'Source · inspora.design', title: 'Inspora', source: 'https://www.inspora.design/', thumb: '/thumbs/t_inspora.jpg', why: 'Websites, logos, app icons.', topics: ['layout'], sections: srcSections('layout') },
+  { slug: 'source/fontinlogo', type: 'source', sub: 'Source · fontinlogo.com', title: 'Font in Logo', source: 'https://fontinlogo.com', thumb: '/thumbs/t_fontinlogo.jpg', why: 'What font is that logo?', topics: ['type'], sections: srcSections('type') },
+  { slug: 'source/motionsites', type: 'source', sub: 'Source · motionsites.ai', title: 'MotionSites', source: 'https://motionsites.ai', thumb: '/thumbs/t_motionsites.jpg', why: 'Website prompts and motion sections for AI tools.', topics: ['motion', 'layout'], sections: srcSections('motion') },
+  { slug: 'source/recent', type: 'source', sub: 'Source · recent.design', title: 'Recent (formerly Godly)', source: 'https://recent.design', thumb: '/thumbs/t_recent.jpg', why: 'Web design gallery. godly.website redirects here.', topics: ['layout'], sections: srcSections('layout') },
+  { slug: 'source/landdding', type: 'source', sub: 'Source · landdding.com', title: 'Landdding', source: 'https://landdding.com', thumb: '/thumbs/t_landdding.jpg', why: 'New landing pages daily.', topics: ['layout'], sections: srcSections('layout') },
 ];

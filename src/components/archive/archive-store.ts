@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 
 // The index filters live in the sidebar island and the saves in the page
 // island; both import this module, so they share one filter.
-export interface ArchiveFilter {
+interface ArchiveFilter {
   query: string;
   topic: string;
 }

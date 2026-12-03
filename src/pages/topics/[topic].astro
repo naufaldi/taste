@@ -21,13 +21,11 @@ const evidenceSaves = evidenceSlugs
 const archiveSaves = evidenceSaves.map((save) => ({
   slug: save.slug,
   type: save.type,
-  sub: save.sub,
   title: save.title,
   source: save.source,
   thumb: save.thumb,
   palette: save.palette,
   why: save.why,
-  topics: save.topics,
   topicLabels: save.topics.map((t) => TOPICS[t][0]),
   hasSkill: save.sections.some((section) => section.key === 'skill'),
   relationship: (save.topics.includes(topic) ? 'topic' : 'proof') as 'topic' | 'proof',

@@ -520,10 +520,7 @@
 }
 
 @container topic-archive (max-width: 560px) {
-
-  .topic-archive-wall,
-  .topic-archive-wall.wall-count-1,
-  .topic-archive-wall.wall-count-2 {
+  .topic-archive-wall {
     columns: 1;
   }
 }
@@ -540,6 +537,7 @@
 
   .topic-inspector-copy {
     overflow: visible;
+    padding: 16px 16px 24px;
   }
 
   .topic-inspector-visual {
@@ -560,10 +558,6 @@
 
   .topic-inspector-visual .topic-artifact-palette.topic-artifact-detail {
     height: 240px;
-  }
-
-  .topic-inspector-copy {
-    padding: 16px 16px 24px;
   }
 
   .topic-inspector-actions a {
