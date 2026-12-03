@@ -414,23 +414,24 @@
   border-bottom: 1px solid var(--line);
 }
 
+/* Facts are metadata under the takeaway: muted caption labels, plain values. */
 .topic-inspector-facts dt {
-  font-size: 14px;
-  line-height: 1.4;
-  font-weight: 600;
+  font: var(--type-caption) var(--font-body);
+  color: var(--mute2);
 }
 
 .topic-inspector-facts dd {
-  color: var(--mute2);
-  font-size: 14px;
-  line-height: 1.5;
+  font: var(--type-subtitle) var(--font-body);
   overflow-wrap: break-word;
 }
 
+/* The takeaway is the point of the inspector and its only tinted block. */
 .topic-inspector-takeaway {
-  margin-top: 20px;
-  padding-left: 16px;
+  margin-top: 16px;
+  padding: 12px 16px;
   border-left: 2px solid var(--pen);
+  border-radius: 0 8px 8px 0;
+  background: var(--pen-tint);
 }
 
 .topic-inspector-takeaway h3 {
@@ -471,6 +472,11 @@
   flex-wrap: wrap;
   gap: 12px;
   margin-top: 20px;
+}
+
+/* The tint already sets the takeaway apart, so it needs less air around it. */
+.topic-inspector-takeaway + .topic-inspector-actions {
+  margin-top: 16px;
 }
 
 /* Capability-gated hover states */
