@@ -48,7 +48,7 @@ Icons go in `leadingIcon` / `trailingIcon` (`<Button trailingIcon={ArrowRight}>`
 Use `Dialog` for anything modal. Controlled dialogs without a `DialogTrigger` return focus with `onCloseAutoFocus` and move initial focus to the `DialogTitle` (`tabIndex={-1}`) with `onOpenAutoFocus`.
 
 - Save preview: `DialogContent size="lg"` with Fluid's built-in close button (the default `showCloseButton`).
-- Topic inspector: `DialogContent size="xl" showCloseButton={false} className="… p-0"`, because its own bar holds the stepper buttons and the close. That close is `DialogClose asChild` around a ghost icon `Button`.
+- Topic inspector: `DialogContent position="top" showCloseButton={false} className="… p-0"`, because its own bar holds the stepper buttons and the close. It is `size="xl"` with a visual pane only when the save has a screenshot or palette (`hasVisualEvidence`), and `size="lg"` with one reading column otherwise. The top anchor and centered steppers keep the arrows still while stepping changes the width. That close is `DialogClose asChild` around a ghost icon `Button`.
 - Name every icon-only button with `aria-label` and a `Tooltip` with the same words. Put neighboring icon buttons in one `TooltipGroup`, all with the same `side`.
 
 ## Choosing and switching: Card and Tabs

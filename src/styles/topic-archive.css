@@ -311,16 +311,19 @@
 
 /* Inspector */
 .topic-inspector {
-  max-height: calc(100dvh - 48px);
+  max-height: calc(88dvh - 24px);
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   overflow: hidden;
 }
 
+/* The dialog is top-anchored and its width follows the layout, so the
+   steppers sit at its center: the one point that stays put while stepping
+   between a text save and a visual one. */
 .topic-inspector-chrome {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
   gap: 16px;
   min-height: 48px;
   padding: 0 4px;
@@ -328,7 +331,13 @@
 }
 
 .topic-inspector-steppers {
+  grid-column: 2;
   display: flex;
+}
+
+.topic-inspector-close {
+  grid-column: 3;
+  justify-self: end;
 }
 
 .topic-inspector-body {
@@ -336,6 +345,11 @@
   overflow: hidden;
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr);
+}
+
+/* Text-only saves have nothing to look at, so they read as one column. */
+.topic-inspector[data-layout="single"] .topic-inspector-body {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .topic-inspector-visual {
@@ -357,12 +371,6 @@
   width: 100%;
   max-height: 520px;
   object-fit: contain;
-}
-
-.topic-inspector-visual .topic-artifact-essay.topic-artifact-detail,
-.topic-inspector-visual .topic-artifact-empty.topic-artifact-detail {
-  min-height: 320px;
-  aspect-ratio: auto;
 }
 
 .topic-inspector-visual .topic-artifact-palette.topic-artifact-detail {
@@ -398,6 +406,10 @@
 }
 
 .topic-inspector-facts div {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 16px;
+  align-items: baseline;
   padding: 12px 0;
   border-bottom: 1px solid var(--line);
 }
@@ -409,46 +421,49 @@
 }
 
 .topic-inspector-facts dd {
-  margin-top: 4px;
   color: var(--mute2);
   font-size: 14px;
   line-height: 1.5;
   overflow-wrap: break-word;
 }
 
-.topic-inspector-proof {
-  margin-top: 24px;
+.topic-inspector-takeaway {
+  margin-top: 20px;
+  padding-left: 16px;
+  border-left: 2px solid var(--pen);
 }
 
-.topic-inspector-proof h3 {
-  font-size: 16px;
-  line-height: 1.5;
-  font-weight: 600;
+.topic-inspector-takeaway h3 {
+  font: var(--type-caption) var(--font-body);
+  color: var(--mute2);
 }
 
-.topic-inspector-proof ol {
-  margin-top: 8px;
-  border-top: 1px solid var(--line);
+.topic-inspector-takeaway ol {
   list-style: none;
 }
 
-.topic-inspector-proof li {
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
+.topic-inspector-takeaway li + li {
+  margin-top: 12px;
 }
 
-.topic-inspector-proof li b {
+.topic-inspector-takeaway li b {
+  display: block;
+  margin-top: 4px;
   font-size: 16px;
   line-height: 1.5;
   font-weight: 600;
 }
 
-.topic-inspector-proof li p,
-.topic-inspector-proof > p {
+.topic-inspector-takeaway li p,
+.topic-inspector-note {
   margin-top: 4px;
   color: var(--mute2);
   font-size: 14px;
   line-height: 1.5;
+}
+
+.topic-inspector-note {
+  margin-top: 16px;
 }
 
 .topic-inspector-actions {
@@ -551,11 +566,6 @@
 
   .topic-inspector-visual .topic-artifact-image {
     max-height: 300px;
-  }
-
-  .topic-inspector-visual .topic-artifact-essay.topic-artifact-detail,
-  .topic-inspector-visual .topic-artifact-empty.topic-artifact-detail {
-    min-height: 240px;
   }
 
   .topic-inspector-visual .topic-artifact-palette.topic-artifact-detail {

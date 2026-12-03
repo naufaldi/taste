@@ -5,7 +5,7 @@ import { Tooltip, TooltipGroup } from '@/components/ui/tooltip';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import ArchiveArtifact from './ArchiveArtifact';
 import type { ArchiveSave, PaletteToken, TopicLearning } from './archive-utils';
-import { guidanceFor, hostOf, kindLabelFor } from './archive-utils';
+import { guidanceFor, hasVisualEvidence, hostOf, kindLabelFor } from './archive-utils';
 
 interface ArchiveInspectorProps {
   save: ArchiveSave;
@@ -29,13 +29,16 @@ export default function ArchiveInspector({
   const titleRef = useRef<HTMLHeadingElement>(null);
   const guidance = guidanceFor(save);
   const connectedLessons = lessons.filter((learning) => learning.sourceSlug === save.slug);
+  const split = hasVisualEvidence(save);
 
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) close(); }}>
       <DialogContent
-        size="xl"
+        size={split ? 'xl' : 'lg'}
+        position="top"
         showCloseButton={false}
         className="topic-inspector p-0"
+        data-layout={split ? 'split' : 'single'}
         onOpenAutoFocus={(event) => {
           event.preventDefault();
           titleRef.current?.focus({ preventScroll: true });
@@ -78,15 +81,31 @@ export default function ArchiveInspector({
         </div>
 
         <div className="topic-inspector-body">
-          <div className="topic-inspector-visual">
-            <ArchiveArtifact save={save} paletteTokens={paletteTokens} lessons={connectedLessons} mode="detail" />
-          </div>
+          {split && (
+            <div className="topic-inspector-visual">
+              <ArchiveArtifact save={save} paletteTokens={paletteTokens} mode="detail" />
+            </div>
+          )}
 
           <div className="topic-inspector-copy">
             <span className="topic-inspector-kind">{kindLabelFor(save)}</span>
             <DialogTitle ref={titleRef} tabIndex={-1}>{save.title}</DialogTitle>
             <DialogDescription className="topic-inspector-summary">{save.why}</DialogDescription>
             <span className="sr-only" role="status">{save.title}</span>
+
+            {connectedLessons.length > 0 && (
+              <section className="topic-inspector-takeaway">
+                <h3>What it proves</h3>
+                <ol>
+                  {connectedLessons.map((learning) => (
+                    <li key={learning.title}>
+                      <b>{learning.title}</b>
+                      <p>{learning.detail}</p>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
 
             <div className="topic-inspector-actions">
               <Button asChild><a href={`/${save.slug}/`}>Open dissection</a></Button>
@@ -120,22 +139,9 @@ export default function ArchiveInspector({
               </div>
             </dl>
 
-            <section className="topic-inspector-proof" aria-label="Connected lessons">
-              <h3>What it proves</h3>
-              {connectedLessons.length ? (
-                <ol>
-                  {connectedLessons.map((learning) => (
-                    <li key={learning.title}>
-                      <b>{learning.title}</b>
-                      <p>{learning.detail}</p>
-                    </li>
-                  ))}
-                </ol>
-              ) : (
-                <p>No written lesson yet. The reference is useful, but its rule has not been extracted.</p>
-              )}
-            </section>
-
+            {connectedLessons.length === 0 && (
+              <p className="topic-inspector-note">No written lesson yet. The reference is useful, but its rule has not been extracted.</p>
+            )}
           </div>
         </div>
       </DialogContent>
