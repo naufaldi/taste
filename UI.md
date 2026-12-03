@@ -30,6 +30,7 @@ Is it destructive or irreversible?
  └── No
       ├── The single main action of this surface? → primary (the default; one per surface)
       ├── An icon-only control in chrome (dialog bar, toolbar)? → ghost, size="icon", aria-label + Tooltip with the same words
+      ├── A color swatch that copies its value? → ghost, size="icon", so only the color marks the cell at rest
       └── Otherwise → tertiary (outlined); secondary only for a quiet filled alternative
 ```
 
