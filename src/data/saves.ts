@@ -156,7 +156,10 @@ export const SAVES: Save[] = [
     topics: ['color', 'surfaces'],
     sections: [
       { key: 'palette', title: 'Palette', demo: 'palette', html: `<p class="mono mute" style="margin-top:8px">Share is measured from the screenshot. Contrast is computed against the background (WCAG).</p>` },
-      { key: 'inuse', title: 'In use', html: darkDemo },
+      {
+        key: 'inuse', title: 'In use', demo: 'darkdemo', demoFirst: false,
+        html: `<p class="lead">A comment card built from Fluid <code>Card</code>, <code>Input</code> and <code>Button</code>. Its only theme is the five grays, written onto the tokens those components already read. <b>Point at a part</b>, or pick a gray, to see which role does which job.</p>`,
+      },
       sec('why', 'Why it’s great', great([
         ['Each gray has one job', 'bg, surface, muted, secondary, primary. Nothing is ambiguous.'],
         ['No accent color needed', 'The white CTA is the brightest thing on the page, and that’s enough.'],

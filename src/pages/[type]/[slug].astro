@@ -4,6 +4,7 @@ import TopicTags from '../../components/TopicTags';
 import LedgerDemo from '../../components/demos/LedgerDemo';
 import AnimTipsDemo from '../../components/demos/AnimTipsDemo.astro';
 import PaletteTable from '../../components/demos/PaletteTable.astro';
+import LinearDarkDemo from '../../components/demos/LinearDarkDemo';
 import { SAVES, TOPICS } from '../../data/saves';
 
 export function getStaticPaths() {
@@ -47,6 +48,7 @@ const tcls: Record<string, string> = { component: 't-piece', blog: 't-read', web
           {s.demoFirst !== false && s.demo === 'palette' && <PaletteTable />}
           {s.html && <Fragment set:html={s.html} />}
           {s.demoFirst === false && s.demo === 'ledger' && <LedgerDemo client:load />}
+          {s.demoFirst === false && s.demo === 'darkdemo' && <LinearDarkDemo client:load />}
         </section>
       ))}
       <div class="pn">

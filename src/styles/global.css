@@ -129,6 +129,7 @@
   --selected: var(--color-paper-300);
   --overlay: 22 22 20;
   --focus-ring: var(--color-accent);
+  --fluid-accent: var(--color-text);
   --tint: color-mix(in oklab, var(--color-text) 8%, transparent);
   --tint-hover: color-mix(in oklab, var(--color-text) 6.5%, transparent);
   --z-sticky: 30;
@@ -196,8 +197,9 @@
 /* House floor: every control is at least 44px on touch screens. Fluid's
    36px controls and 32px rows keep their density under a fine pointer. */
 @media (pointer: coarse) {
-  :where(.group.isolate.inline-flex, [data-sidebar="menu-button"], [data-sidebar="input"], [data-sidebar="group-label"], [data-slot="breadcrumb-link"], [role="tab"]) { min-height: 44px; }
+  :where(.group.isolate.inline-flex, [data-sidebar="menu-button"], [data-sidebar="input"], [data-sidebar="group-label"], [data-slot="breadcrumb-link"], [role="tab"], [data-slot="input"]) { min-height: 44px; }
   :where(.group.isolate.inline-flex) { min-width: 44px; }
+  .ld-switch-row { min-height: 44px; }
 }
 @media (max-width: 767px) {
   :root { --type-display: 1.5rem / 1.25; }
@@ -366,6 +368,29 @@ h4 { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; 
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
 .copy-status { min-height: 20px; margin: 0; padding: 0 14px 10px; }
 .speedrow { display: flex; gap: 8px; justify-content: center; margin-top: 14px; align-items: center; }
+
+/* Linear dark demo: the dark tokens live in LinearDarkDemo.tsx; this is the Taste frame around them. */
+.ld { display: grid; gap: 14px; margin-top: 16px; }
+.ld-roles { display: flex; flex-wrap: wrap; gap: 8px; }
+.ld-sw { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 3px; box-shadow: 0 0 0 1px var(--color-line-control); vertical-align: -1px; }
+.ld-frame { padding: 32px; }
+.ld-card { max-width: 520px; margin: 0 auto; }
+.ld-meta { display: block; margin-bottom: 4px; }
+.ld-body { display: grid; gap: 12px; padding-bottom: 16px; }
+.ld-comments { list-style: none; display: grid; gap: 8px; }
+.ld-comment { display: grid; gap: 2px; padding: 10px 12px; border-radius: 8px; background: var(--linear-surface); font-size: 13px; line-height: 20px; }
+.ld-comment-head { display: flex; gap: 8px; align-items: baseline; }
+.ld-comment-head b { font-weight: var(--weight-strong); color: var(--foreground); }
+.ld-form { display: grid; gap: 8px; }
+.ld-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ld [data-hit] { outline: 2px dashed var(--color-accent); outline-offset: 3px; }
+.ld-frame[data-hit] { outline-offset: -4px; }
+.ld-readout { min-height: 40px; margin: 0; color: var(--color-text-muted); }
+.ld-readout b { color: var(--color-text); font-weight: var(--weight-strong); }
+.ld-switch { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.ld-ratio { color: var(--color-text-muted); }
+.ld-note { margin: 0; color: var(--color-text-muted); font-size: 14px; }
+@container (max-width: 550px) { .ld-frame { padding: 16px; } .ld-readout { min-height: 60px; } }
 
 @media (prefers-reduced-motion: reduce) {
   .pop.bad.show, .pop.good.show { animation: none; opacity: 1; }
