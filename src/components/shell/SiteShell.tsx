@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { AppWindow, Archive, BookOpen, Focus, Grid2X2, Info, Layers2, LayoutTemplate, LibraryBig, MousePointer2, Palette, Type } from 'lucide-react';
 import { FluidProvider } from '@/lib/fluid-provider';
 import { exitFallbackMs, spring } from '@/lib/springs';
@@ -51,7 +51,8 @@ export default function SiteShell({ path, active, topics, children }: SiteShellP
   const section = NAV.find(([name]) => name === active);
   return (
     <FluidProvider>
-      <SidebarProvider persist={false} className="site-shell">
+      <SidebarProvider className="site-shell">
+        <RestoreSidebarState />
         <DrawerFocusReturn />
         <Sidebar variant="inset" aria-label="Taste sidebar">
           <SidebarHeader>
@@ -59,7 +60,6 @@ export default function SiteShell({ path, active, topics, children }: SiteShellP
               <span className="site-mark"><Archive size={18} aria-hidden="true" /></span>
               <span>taste <span className="logo-byline">/ naufaldi</span></span>
             </a>
-            {topics && <ArchiveSearch />}
           </SidebarHeader>
           <SidebarContent>
             <SidebarGroup>
@@ -78,7 +78,15 @@ export default function SiteShell({ path, active, topics, children }: SiteShellP
                 </SidebarMenu>
               </nav>
             </SidebarGroup>
-            {topics && <TopicFilters topics={topics} />}
+            {/* Page tools sit below the global nav so it starts at the same place on every page. */}
+            {topics && (
+              <>
+                <SidebarGroup>
+                  <ArchiveSearch />
+                </SidebarGroup>
+                <TopicFilters topics={topics} />
+              </>
+            )}
           </SidebarContent>
           <SidebarFooter className="site-footer">
             <span>taste.naufaldi.com</span>
@@ -109,6 +117,29 @@ export default function SiteShell({ path, active, topics, children }: SiteShellP
       </SidebarProvider>
     </FluidProvider>
   );
+}
+
+// Every page is a full load of static HTML rendered with the sidebar open.
+// Fluid's provider keeps the desktop state in its `sidebar_state` cookie; the
+// head script in Base.astro hides a collapsed sidebar before first paint, and
+// hydration takes the same state over, then lifts that pre-paint mark once
+// the width tween it hides has finished.
+function RestoreSidebarState() {
+  const { open, setOpen } = useSidebar();
+  const wasCollapsed = useRef(false);
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    if (!root.hasAttribute('data-sidebar-collapsed')) return;
+    setOpen(false);
+    const id = setTimeout(() => root.removeAttribute('data-sidebar-collapsed'), exitFallbackMs(spring.slow));
+    return () => clearTimeout(id);
+  }, [setOpen]);
+  // Reopened before that timer fired: lift the mark now so the open spring is visible.
+  useEffect(() => {
+    if (!open) wasCollapsed.current = true;
+    else if (wasCollapsed.current) document.documentElement.removeAttribute('data-sidebar-collapsed');
+  }, [open]);
+  return null;
 }
 
 // Fluid's drawer opens from state, not from a Radix trigger, so closing it

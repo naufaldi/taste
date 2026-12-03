@@ -60,6 +60,10 @@ const structuredData = article ? {
     <meta name="twitter:image:alt" content={ogImageAlt} />
     {structuredData && <script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />}
     <title>{pageTitle}</title>
+    <script is:inline>
+      /* Before first paint: keep a sidebar the reader collapsed collapsed on this page too (SiteShell.tsx). */
+      if (/(?:^|; )sidebar_state=false(?:;|$)/.test(document.cookie)) document.documentElement.setAttribute('data-sidebar-collapsed', '');
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -71,7 +75,7 @@ const structuredData = article ? {
           .site-shell > [data-slot="sidebar"] { display: block !important; opacity: 1 !important; width: auto !important; height: auto !important; position: static !important; }
           .site-shell > [data-slot="sidebar"] > *, .site-shell > [data-slot="sidebar"] > * > * { position: static !important; transform: none !important; width: auto !important; height: auto !important; }
         }
-        [data-sidebar="trigger"], form[role="search"], [data-sidebar="group"]:has([aria-pressed]), [data-slot="card-footer"] { display: none !important; }
+        [data-sidebar="trigger"], [data-sidebar="group"]:has(> form[role="search"]), [data-sidebar="group"]:has([aria-pressed]), [data-slot="card-footer"] { display: none !important; }
       </style>
     </noscript>
     <SiteShell client:load path={path} active={active} topics={topics}><slot /></SiteShell>

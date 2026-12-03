@@ -15,7 +15,8 @@ Read [DESIGN.md](DESIGN.md) for the palette mapping, type roles and decisions. T
 [`SiteShell.tsx`](src/components/shell/SiteShell.tsx) is the only layout, rendered by [`Base.astro`](src/layouts/Base.astro) as a `client:load` island around the page slot. It composes `SidebarProvider` → `Sidebar variant="inset"` → `SidebarInset`, with `SidebarTrigger` and `Breadcrumb` in the inset's toolbar.
 
 - Add a destination as a `SidebarMenuItem` > `SidebarMenuButton asChild icon={…}` around an `<a>`. The current page gets `aria-current="page"`; a detail page marks its section with `location`.
-- Controls scoped to one page join the sidebar through `Base`'s props (the index passes `topics`). Filters are `SidebarMenuButton` with `aria-pressed` and `aria-current={undefined}`, plus a `SidebarMenuBadge` count. Search is the registry `SidebarSearchField` block.
+- Controls scoped to one page join the sidebar through `Base`'s props (the index passes `topics`). Filters are `SidebarMenuButton` with `aria-pressed` and `aria-current={undefined}`, plus a `SidebarMenuBadge` count. Search is the registry `SidebarSearchField` block. Page controls go below the primary nav, never in `SidebarHeader`, so Index, Topics, Notes and About start at the same place on every page.
+- The desktop open state persists in Fluid's `sidebar_state` cookie. Pages are static, so a head script in `Base.astro` marks a collapsed sidebar before first paint and `SiteShell` hands that state to the provider on hydration.
 - Below 768px the same sidebar is Fluid's drawer. Don't add a second mobile menu. `SiteShell` returns focus after the drawer closes; the `<noscript>` style in `Base.astro` is the no-JS fallback.
 - The breadcrumb marks a section as the current page only on that section's own URL; inside it (a save, a topic) the section is a link.
 
