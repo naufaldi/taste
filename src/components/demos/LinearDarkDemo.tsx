@@ -238,7 +238,7 @@ export default function LinearDarkDemo() {
             <>
               <b>{pointed.name}</b>{' '}
               {pointedUses.map((u, i) => (
-                <span key={i}>
+                <span key={`${u.role}:${u.job}`}>
                   {i ? ' · ' : ''}
                   {u.job} = {ROLE[u.role].name} {ROLE[u.role].hex}
                 </span>

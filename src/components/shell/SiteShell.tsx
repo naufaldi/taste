@@ -126,18 +126,19 @@ export default function SiteShell({ path, active, topics, children }: SiteShellP
 // the width tween it hides has finished.
 function RestoreSidebarState() {
   const { open, setOpen } = useSidebar();
-  const wasCollapsed = useRef(false);
+  const wasCollapsedRef = useRef(false);
   useLayoutEffect(() => {
+    // The cookie, not the mark: Base.astro drops the mark if hydration starts late.
+    if (!/(?:^|; )sidebar_state=false(?:;|$)/.test(document.cookie)) return;
     const root = document.documentElement;
-    if (!root.hasAttribute('data-sidebar-collapsed')) return;
     setOpen(false);
     const id = setTimeout(() => root.removeAttribute('data-sidebar-collapsed'), exitFallbackMs(spring.slow));
     return () => clearTimeout(id);
   }, [setOpen]);
   // Reopened before that timer fired: lift the mark now so the open spring is visible.
   useEffect(() => {
-    if (!open) wasCollapsed.current = true;
-    else if (wasCollapsed.current) document.documentElement.removeAttribute('data-sidebar-collapsed');
+    if (!open) wasCollapsedRef.current = true;
+    else if (wasCollapsedRef.current) document.documentElement.removeAttribute('data-sidebar-collapsed');
   }, [open]);
   return null;
 }

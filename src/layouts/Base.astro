@@ -61,8 +61,15 @@ const structuredData = article ? {
     {structuredData && <script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />}
     <title>{pageTitle}</title>
     <script is:inline>
-      /* Before first paint: keep a sidebar the reader collapsed collapsed on this page too (SiteShell.tsx). */
-      if (/(?:^|; )sidebar_state=false(?:;|$)/.test(document.cookie)) document.documentElement.setAttribute('data-sidebar-collapsed', '');
+      /* Before first paint: keep a sidebar the reader collapsed collapsed on this page too (SiteShell.tsx).
+         Only the hydrated shell can reopen it, so if it never starts hydrating, show the sidebar again to keep navigation reachable. */
+      if (/(?:^|; )sidebar_state=false(?:;|$)/.test(document.cookie)) {
+        const root = document.documentElement;
+        root.setAttribute('data-sidebar-collapsed', '');
+        addEventListener('load', () => setTimeout(() => {
+          if (document.querySelector('astro-island[ssr] .site-shell')) root.removeAttribute('data-sidebar-collapsed');
+        }, 3000));
+      }
     </script>
   </head>
   <body>
