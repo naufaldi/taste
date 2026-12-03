@@ -63,6 +63,7 @@ Section (20px) is a Taste role Fluid does not have. Inside a Fluid component use
 - **2026-12-02 · Typography.** Plus Jakarta Sans chosen over Inter, Instrument Sans, IBM Plex Sans, Hanken Grotesk and Bricolage Grotesque for a warmer notebook voice that still holds compact UI. The index hero's single blue word is an editorial exception.
 - **2026-12-02 · Browser and install icons.** Reuse the sidebar's paper-on-ink archive mark so Taste is recognizable outside the site. Thicken the glyph enough to read at 16px.
 - **2026-12-03 · The shell holds still between pages.** The primary nav sits directly under the brand on every page, with Index's search and topic filter below it; a collapsed sidebar stays collapsed on the next page; every page intro uses the one `.lede` rule. Classic scrollbars were checked and do not move the content's left edge, so the root has no `scrollbar-gutter`.
+- **2026-12-03 · Reading text and text-only evidence on the scale.** Reading-page summaries and section paragraphs use the Reading role at `32em` (Jakarta's wide `ch` made `65ch` about 86 characters), the mono numerals and labels measured in #14 are at least 12px, and title images that only repeat the `h1` are removed. On the Evidence wall, an essay's frame shows only its first extracted rules from that topic, and a save with no image or rules adds no frame, since the card copy already gives its kind and title. The inspector's text-only pane is tracked in #12.
 
 ## Quoted artifacts
 

@@ -124,7 +124,7 @@ export const SAVES: Save[] = [
     why: 'Turns “animation feel” into rules you can check.',
     topics: ['motion', 'micro'],
     sections: [
-      sec('summary', 'Summary', `<img class="heroimg" src="/thumbs/t_emil7.jpg" alt="" width="640" height="360" decoding="async" /><p class="lead" style="margin-top:18px">Good animation isn’t magic you either get or don’t. Emil gives seven small, concrete tricks: press feedback, better starting scales, easing, origin, and speed. Each makes an interface feel like it’s <i>listening</i> to you. His point: no single detail is noticed, but together they add up.</p>`),
+      sec('summary', 'Summary', `<p class="lead">Good animation isn’t magic you either get or don’t. Emil gives seven small, concrete tricks: press feedback, better starting scales, easing, origin, and speed. Each makes an interface feel like it’s <i>listening</i> to you. His point: no single detail is noticed, but together they add up.</p>`),
       {
         key: 'takeaways', title: 'Key takeaways', demo: 'animtips',
         html: `<ol class="take">${[
@@ -198,7 +198,7 @@ export const SAVES: Save[] = [
     why: 'Taste means knowing what feels better, and being able to say why.',
     topics: ['motion'],
     sections: [
-      sec('summary', 'Summary', `<img class="heroimg" src="/thumbs/t_emiltaste.jpg" alt="" width="640" height="360" decoding="async" /><p class="lead" style="margin-top:18px">With enough experience you know not only what feels better, but <i>why</i>. Almost every taste decision has a logical reason. Once you can put it into words, you can write it down as rules, one skill file per part of the interface, and agents can follow your taste.</p>`),
+      sec('summary', 'Summary', `<p class="lead">With enough experience you know not only what feels better, but <i>why</i>. Almost every taste decision has a logical reason. Once you can put it into words, you can write it down as rules, one skill file per part of the interface, and agents can follow your taste.</p>`),
       sec('takeaways', 'Key takeaways', `<ol class="take">${[
         ['Taste = what + why', 'Building taste includes being able to explain it.'],
         ['No magic', 'Almost every “taste” call has a reason if you look closely.'],

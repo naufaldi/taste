@@ -64,6 +64,41 @@ const guidance: Record<string, SaveGuidance> = {
     steal: 'Preview consequences on hover, before the click.',
     need: 'examples',
   },
+  'component/morphing-dialog': {
+    useFor: 'When a detail view opens from one item in a grid of similar items.',
+    steal: 'Carry the chosen card’s image and title into the larger view.',
+    need: 'examples',
+  },
+  'component/ai-citation': {
+    useFor: 'When readers need to check a claim without losing their place.',
+    steal: 'Open the source beside the claim, with enough to judge it and a link out.',
+    need: 'examples',
+  },
+  'component/chat-composer': {
+    useFor: 'When a draft can grow long and the send action must stay in reach.',
+    steal: 'Cap the draft height so the action row never leaves the screen.',
+    need: 'examples',
+  },
+  'component/animated-accordion': {
+    useFor: 'When a row reveals content and the trigger should say it is open.',
+    steal: 'Let the chevron and the reveal tell the same story, and work without motion.',
+    need: 'examples',
+  },
+  'component/streamed-details': {
+    useFor: 'When progress details help but should not take over the answer.',
+    steal: 'Fold optional details away and never close them while someone reads.',
+    need: 'examples',
+  },
+  'component/tool-fallback': {
+    useFor: 'When a tool call has no custom card and still needs a clear state.',
+    steal: 'Lead with the action and its status, and make failure look different from waiting.',
+    need: 'examples',
+  },
+  'component/text-reveal': {
+    useFor: 'When you are tempted to pace a headline with scroll.',
+    steal: 'Pace one editorial line with scroll, never text people need to scan.',
+    need: 'examples',
+  },
   'blog/7-practical-animation-tips': {
     useFor: 'When motion feels slow, vague, or hard to defend.',
     steal: 'Turn easing, scale, origin, and duration into checks before polishing.',

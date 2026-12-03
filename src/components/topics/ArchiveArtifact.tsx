@@ -12,6 +12,18 @@ interface ArchiveArtifactProps {
 export default function ArchiveArtifact({ save, paletteTokens, lessons = [], mode = 'card' }: ArchiveArtifactProps) {
   const detail = mode === 'detail';
 
+  // On the evidence wall the card already names the kind and title below the
+  // frame, so a text-only save shows only what the card does not: an essay's
+  // extracted rules, or no frame at all.
+  if (!detail && (save.type === 'blog' || (!save.thumb && !save.palette))) {
+    if (save.type !== 'blog' || !lessons.length) return null;
+    return (
+      <ol className="topic-artifact topic-artifact-rules">
+        {lessons.slice(0, 2).map((learning) => <li key={learning.title}>{learning.title}</li>)}
+      </ol>
+    );
+  }
+
   if (save.type === 'blog') {
     return (
       <div className={`topic-artifact topic-artifact-essay${detail ? ' topic-artifact-detail' : ''}`}>

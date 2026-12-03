@@ -63,7 +63,7 @@
   align-items: center;
   min-height: 44px;
   color: var(--ink);
-  font-weight: 600;
+  font-weight: var(--weight-strong);
   text-decoration: none;
 }
 
@@ -118,6 +118,15 @@
   border: 1px solid var(--line);
   background: var(--card-bg);
   transition: border-color 140ms ease-out;
+}
+
+/* Text-only saves with nothing to add beyond the card copy get no frame. */
+.topic-archive-card-visual:empty {
+  display: none;
+}
+
+.topic-archive-card-visual:empty + .topic-archive-card-copy {
+  padding-top: 0;
 }
 
 .topic-archive-card-copy {
@@ -235,6 +244,21 @@
   justify-content: flex-end;
 }
 
+.topic-artifact-rules {
+  padding: 0 16px;
+  list-style: none;
+}
+
+.topic-artifact-rules li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  font: var(--type-subtitle) var(--font-body);
+}
+
+.topic-artifact-rules li:last-child {
+  border-bottom: 0;
+}
+
 /* Learning synthesis */
 .topic-lessons {
   margin-top: 64px;
@@ -259,7 +283,7 @@
 
 .topic-lesson-number {
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: 13px;
   color: var(--pen);
   font-variant-numeric: tabular-nums;
 }
@@ -267,7 +291,7 @@
 .topic-lessons li b {
   font-size: 16px;
   line-height: 1.5;
-  font-weight: 600;
+  font-weight: var(--weight-strong);
 }
 
 .topic-lessons li p {
@@ -284,7 +308,7 @@
   justify-content: flex-end;
   min-height: 44px;
   color: var(--ink);
-  font-weight: 600;
+  font-weight: var(--weight-strong);
   text-decoration: none;
   overflow-wrap: anywhere;
 }
@@ -299,7 +323,7 @@
 .topic-lessons-empty b {
   font-size: 16px;
   line-height: 1.5;
-  font-weight: 600;
+  font-weight: var(--weight-strong);
 }
 
 .topic-lessons-empty p {
@@ -465,7 +489,8 @@
   }
 
   .topic-recommendation a:hover,
-  .topic-lessons li a:hover {
+  .topic-lessons li a:hover,
+  .topic-archive-card:hover .topic-archive-card-copy > b {
     text-decoration: underline;
     text-decoration-thickness: 2px;
     text-decoration-color: var(--pen);
