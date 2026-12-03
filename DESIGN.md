@@ -20,7 +20,8 @@ Fluid components read stock shadcn and Fluid tokens. `src/styles/global.css` fil
 | `--tint` / `--tint-hover` | ink at 8% / 6.5% | Secondary button fill |
 | `--selected` | paper 300 | Reserved for Fluid's merged selection (no installed component reads it yet) |
 | `--shadow-color` | ink at 7% | Every `--shadow-1`…`--shadow-8` elevation step |
-| `--fluid-accent`, `--focus-ring` | `--color-accent` (ink blue) | Keyboard focus ring, the only blue in the chrome |
+| `--focus-ring` | `--color-accent` (ink blue) | Keyboard focus ring, the only blue in the chrome |
+| `--fluid-accent` | `--color-text` (ink) | Switch track when on, since fills stay ink |
 | `--destructive` | `--color-error` | Destructive button text and wash |
 
 Ink blue appears only as small marks: the hero's emphasized word, section and list numbers, counts, observation borders, link hover, the focus ring and text selection. Fills and selected rows stay ink. Taste is light only: the `.dark` block that Fluid installs was removed and must stay out.
@@ -64,4 +65,4 @@ Section (20px) is a Taste role Fluid does not have. Inside a Fluid component use
 
 ## Quoted artifacts
 
-Reproduce the studied interface inside the artifact, even when it uses other colors or corners. Use Taste roles on the controls and frame around it. The Linear dark demo intentionally preserves the low-contrast text it critiques; the explanation stays high contrast. Use `object-fit: contain` on index thumbnails so the archive's uniform cover does not crop the work being studied.
+Reproduce the studied interface inside the artifact, even when it uses other colors or corners. Use Taste roles on the controls and frame around it. The Linear dark demo (`LinearDarkDemo.tsx`) is the one place Fluid components wear another palette: it rewrites the Fluid tokens on a `.linear-dark` wrapper, so only that frame turns dark. Its low-contrast body text appears only behind the switch that demonstrates the failure; the explanation around it stays in Taste's palette. Use `object-fit: contain` on index thumbnails so the archive's uniform cover does not crop the work being studied.
