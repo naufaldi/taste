@@ -185,6 +185,11 @@
 .site-toolbar { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 6px 8px; border-bottom: 1px solid var(--color-line); }
 .site-content { min-width: 0; padding: 32px clamp(16px, 2.5vw, 40px) 48px; container-type: inline-size; }
 .site-content > * { max-width: 1200px; margin-inline: auto; }
+/* Set before first paint by Base.astro while Fluid's provider still renders the sidebar open. */
+@media (min-width: 768px) {
+  html[data-sidebar-collapsed] .site-shell > [data-slot="sidebar"] { width: 0 !important; }
+  html[data-sidebar-collapsed] .site-shell > [data-slot="sidebar-inset"] { margin-left: 0.5rem; }
+}
 .logo { min-height: 44px; display: flex; align-items: center; gap: 8px; padding-inline: 4px; font: var(--weight-strong) var(--type-title) var(--font-body); }
 .logo-byline { color: var(--color-text-muted); font-weight: 400; }
 .site-mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--color-text); color: var(--color-page); }
@@ -205,7 +210,6 @@
 
 /* index archive: Fluid CardGroup + Card, Dialog (SaveArchive.tsx) */
 .archive-heading p { font: 0.875rem var(--font-mono); color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
-.site-content:has(.save-archive) .lede { max-width: 62ch; margin-top: 12px; }
 .save-archive { margin-top: 48px; }
 .archive-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--color-line); }
 .archive-heading h2, .archive-empty h3 { font: var(--weight-strong) var(--type-section) var(--font-body); }
