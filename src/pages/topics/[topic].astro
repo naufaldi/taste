@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { BackLink } from '../../components/ArticleActions';
 import TopicArchive from '../../components/topics/TopicArchive';
 import { SAVES, TOPICS, TOPIC_ORDER, LEARNINGS, LINEAR_TOKENS } from '../../data/saves';
 import '../../styles/topic-archive.css';
@@ -41,7 +42,7 @@ const learnings = L.map(([title, detail, sourceSlug]) => ({
 const paletteTokens = LINEAR_TOKENS.map(([token, color, share]) => ({ token, color, share }));
 ---
 <Base title={TOPICS[topic][0]} active="Topics" desc={TOPICS[topic][1]}>
-  <a class="topic-back" href="/topics/">← Topics</a>
+  <BackLink href="/topics/" label="Topics" />
   <div class="hero">
     <h1>{TOPICS[topic][0]}</h1>
     <p class="lede">{TOPICS[topic][1]}</p>

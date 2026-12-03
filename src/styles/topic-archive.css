@@ -3,17 +3,6 @@
   margin-top: 48px;
 }
 
-.topic-back {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  margin-bottom: 8px;
-  color: var(--mute2);
-  font: var(--type-subtitle) var(--font-body);
-  text-decoration: none;
-  transition: color 140ms ease-out;
-}
-
 /* Intent entry */
 .topic-intent {
   display: grid;
@@ -484,10 +473,6 @@
 
 /* Capability-gated hover states */
 @media (hover: hover) and (pointer: fine) {
-  .topic-back:hover {
-    color: var(--ink);
-  }
-
   .topic-recommendation a:hover,
   .topic-lessons li a:hover,
   .topic-archive-card:hover .topic-archive-card-copy > b {

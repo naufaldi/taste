@@ -24,7 +24,7 @@ Fluid components read stock shadcn and Fluid tokens. `src/styles/global.css` fil
 | `--fluid-accent` | `--color-text` (ink) | Switch track when on, since fills stay ink |
 | `--destructive` | `--color-error` | Destructive button text and wash |
 
-Ink blue appears only as small marks: the hero's emphasized word, section and list numbers, counts, observation borders, link hover, the focus ring and text selection. Fills and selected rows stay ink. Taste is light only: the `.dark` block that Fluid installs was removed and must stay out.
+Ink blue appears only as small marks: the hero's emphasized word, section and list numbers, counts, the current table-of-contents item, observation borders, link hover, the focus ring and text selection. Fills and selected rows stay ink. Taste is light only: the `.dark` block that Fluid installs was removed and must stay out.
 
 ## Typography
 

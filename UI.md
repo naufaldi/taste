@@ -55,6 +55,7 @@ Use `Dialog` for anything modal. Controlled dialogs without a `DialogTrigger` re
 
 - One choice that re-sorts the page, with a description per option → `CardGroup columns={2} separated border="outlined"` of `Card onClick selected` (the topic intent picker). Fluid sets `aria-pressed` only on the selected card, so `TopicArchive` marks the rest `false` after each change.
 - A list of saves → `CardGroup separated border="outlined"` of `Card href label`. Secondary actions go in `CardFooter` so they sit above the stretched link.
+- A reading page's links out (`ArticleLinks`): the original source is a `secondary` Button with `ArrowUpRight`, its topics are `tertiary` Buttons.
 - One filter controlling one result region → `Tabs` + `TabsItem label`, with the region in a `TabsPanel` sharing `idPrefix` (Evidence wall).
 
 ## Custom UI with no Fluid equivalent
@@ -62,7 +63,7 @@ Use `Dialog` for anything modal. Controlled dialogs without a `DialogTrigger` re
 These stay hand-built. Each is a reading or editorial element, not a lookalike control:
 
 - **Evidence wall tiles** (`TopicArchive.tsx`). A CSS-columns masonry of links that open the inspector but still navigate on modifier-click. `CardGroup` is a fixed grid and `Card.onClick` receives no event, so it can't preserve the link.
-- **Topic list, Notes list, detail-page table of contents and previous/next links** (`.astro` pages). Static navigation with no state; a scroll spy marks the current section.
+- **Topic list, Notes list and detail-page table of contents** (`.astro` pages). Static navigation with no state; a scroll spy marks the current section. The back link above them is a ghost `Button` (`BackLink` in `ArticleActions.tsx`), and previous/next is a `CardGroup` of `Card href` (`PrevNext.tsx`).
 - **Quoted demos** (`src/components/demos/`). They reproduce the studied interface, including its own controls (the Ledger's Undo buttons and the popover samples). Everything else that is pressable in them, the press samples, speed, Replay and Copy, is Fluid `Button`.
   The Linear dark demo goes the other way: its comment card is real Fluid `Card`, `Input` and `Button`, themed by token overrides on `.linear-dark`, with `Switch` and `CodeBlock` in the Taste chrome around it. Its actions only change local demo state.
 
