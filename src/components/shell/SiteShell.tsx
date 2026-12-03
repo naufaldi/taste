@@ -118,14 +118,14 @@ let focusAfterDrawer: string | null = null;
 
 function DrawerFocusReturn() {
   const { isMobile, openMobile } = useSidebar();
-  const wasOpen = useRef(false);
+  const wasOpenRef = useRef(false);
   useEffect(() => {
     if (openMobile) {
-      wasOpen.current = true;
+      wasOpenRef.current = true;
       return;
     }
-    if (!wasOpen.current) return;
-    wasOpen.current = false;
+    if (!wasOpenRef.current) return;
+    wasOpenRef.current = false;
     const id = setTimeout(() => {
       const target = document.querySelector<HTMLElement>(focusAfterDrawer ?? '[data-sidebar="trigger"]');
       focusAfterDrawer = null;

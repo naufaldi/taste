@@ -135,7 +135,7 @@ export const SAVES: Save[] = [
           ['Make animations origin-aware', 'Popovers should scale from their trigger, not from the center (transform-origin).'],
           ['Keep animations fast', 'Faster motion makes the app feel faster, even when it isn’t.'],
           ['Use blur when nothing else works', 'A little blur hides an awkward transition.'],
-        ].map(([b, p], i) => `<li><div><b>${b}</b><p>${p}</p></div></li>`).join('')}</ol><h4>Try 01 and 02</h4>`,
+        ].map(([b, p]) => `<li><div><b>${b}</b><p>${p}</p></div></li>`).join('')}</ol><h4>Try 01 and 02</h4>`,
       },
       sec('skill', 'Skill', `<div class="skillnote">This blog also feeds my <b>motion skill</b>, so agents follow the same rules. It’s optional, and it builds on the takeaways.</div><pre class="codeblock">## Practical tips  (source: Emil Kowalski)
 - Buttons: scale(.97) on :active

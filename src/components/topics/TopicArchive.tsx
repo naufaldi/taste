@@ -20,12 +20,12 @@ export default function TopicArchive({ topicName, saves, learnings, paletteToken
   const [inspector, setInspector] = useState<{ slug: string; open: boolean } | null>(null);
   const triggerRef = useRef<HTMLAnchorElement>(null);
   const filterId = useId();
-  const intentGroup = useRef<HTMLDivElement>(null);
+  const intentGroupRef = useRef<HTMLDivElement>(null);
 
   // Fluid's Card only sets aria-pressed on the selected card. Mark the others
   // as not pressed so the picker reads as one set of toggles.
   useEffect(() => {
-    for (const toggle of intentGroup.current?.querySelectorAll('[data-slot="card"] > button') ?? []) {
+    for (const toggle of intentGroupRef.current?.querySelectorAll('[data-slot="card"] > button') ?? []) {
       if (!toggle.hasAttribute('aria-pressed')) toggle.setAttribute('aria-pressed', 'false');
     }
   }, [intent]);
@@ -92,7 +92,7 @@ export default function TopicArchive({ topicName, saves, learnings, paletteToken
         <div className="topic-intent-copy">
           <h2 id="topic-archive-heading">What are you trying to do?</h2>
         </div>
-        <CardGroup ref={intentGroup} columns={2} separated border="outlined" className="topic-intent-options" role="group" aria-label={`Browse ${topicName} by intent`}>
+        <CardGroup ref={intentGroupRef} columns={2} separated border="outlined" className="topic-intent-options" role="group" aria-label={`Browse ${topicName} by intent`}>
           {intentOrder.map((item) => (
             <Card key={item} selected={intent === item} onClick={() => setIntent(item)} label={intentMeta[item].label}>
               <CardHeader>
