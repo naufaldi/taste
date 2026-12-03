@@ -10,6 +10,8 @@ export default defineConfig([
   globalIgnores([
     "src/components/fluid-hover-highlight.tsx",
     "src/components/sidebar-app/search-field.tsx",
+    "src/components/ui/accordion.tsx",
+    "src/components/ui/banner.tsx",
     "src/components/ui/breadcrumb.tsx",
     "src/components/ui/button.tsx",
     "src/components/ui/card.tsx",

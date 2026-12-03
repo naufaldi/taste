@@ -1,0 +1,45 @@
+---
+// Throwaway review route for issue #11. Mirrors src/pages/[type]/[slug].astro for the
+// Linear dark save, with section 03's body swapped for the variant picker.
+// Injected by astro.config.mjs only under `astro dev`.
+import Base from '../../layouts/Base.astro';
+import TopicTags from '../../components/TopicTags';
+import PaletteTable from '../../components/demos/PaletteTable.astro';
+import { SAVES, TOPICS } from '../../data/saves';
+import WhyGreatProto from './WhyGreatProto';
+import './proto.css';
+
+const save = SAVES.find((s) => s.slug === 'color/linear-dark')!;
+const i = SAVES.indexOf(save);
+const prev = SAVES[(i - 1 + SAVES.length) % SAVES.length];
+const next = SAVES[(i + 1) % SAVES.length];
+---
+<Base title={`${save.title} · prototype`} active="Index" desc={save.why}>
+  <div class="page4">
+    <nav class="toc" aria-label="Sections">
+      <a class="back" href="/">← Index</a>
+      {save.sections.map((s, j) => (
+        <a href={`#sec-${j}`} class={j ? '' : 'on'}><span class="n">{String(j + 1).padStart(2, '0')}</span>{s.title}</a>
+      ))}
+    </nav>
+    <article>
+      <div class="dhead">
+        <span class="type-label t-color">{save.sub}</span>
+        <h1>{save.title}</h1>
+        <p>{save.why}</p>
+        <TopicTags topics={save.topics.map((t) => ({ href: `/topics/${t}/`, label: TOPICS[t][0] }))} />
+      </div>
+      {save.sections.map((s, j) => (
+        <section class="sec4" id={`sec-${j}`}>
+          <h2><span class="n">{String(j + 1).padStart(2, '0')}</span>{s.title}</h2>
+          {s.demo === 'palette' && <PaletteTable />}
+          {s.key === 'why' ? <WhyGreatProto client:only="react" baselineHtml={s.html ?? ''} /> : s.html && <Fragment set:html={s.html} />}
+        </section>
+      ))}
+      <div class="pn">
+        <a href={`/${prev.slug}/`}><small>← previous</small><b>{prev.title}</b></a>
+        <a href={`/${next.slug}/`}><small>next →</small><b>{next.title}</b></a>
+      </div>
+    </article>
+  </div>
+</Base>
