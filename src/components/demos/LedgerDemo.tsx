@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { FluidProvider } from '@/lib/fluid-provider';
 import { Button } from '@/components/ui/button';
+import { toggleLedgerRow } from '@/components/demos/ledger-state';
 
 const ROWS: [string, string, string, string, boolean][] = [
   ['s', '#4a154b', 'Posted in #launch', 'New pricing is live', true],
@@ -17,14 +18,6 @@ export default function LedgerDemo() {
   const [undone, setUndone] = useState(() => new Set<number>());
   const [hover, setHover] = useState<number | null>(null);
   const [slow, setSlow] = useState(1);
-
-  const toggle = (n: number) =>
-    setUndone((u) => {
-      const next = new Set(u);
-      if (next.has(n)) next.delete(n);
-      else next.add(n);
-      return next;
-    });
 
   return (
     <FluidProvider>
@@ -52,7 +45,7 @@ export default function LedgerDemo() {
               <button
                 className="ub"
                 type="button"
-                onClick={() => { if (!irr) toggle(n); }}
+                onClick={() => setUndone((current) => toggleLedgerRow(current, n, irr))}
                 title={irr ? 'Can’t be taken back' : undefined}
                 onMouseEnter={() => setHover(n)}
                 onMouseLeave={() => setHover(null)}
