@@ -47,6 +47,7 @@ Section (20px) is a Taste role Fluid does not have. Inside a Fluid component use
 - Fluid's default size step everywhere: 36px controls, 32px sidebar rows, 8px gaps. The 28px compact step appears only on small buttons inside quoted demos.
 - Touch screens raise Fluid buttons, sidebar rows, the sidebar search field, the filter group toggle, breadcrumb links and tabs to 44px (one `pointer: coarse` rule in `global.css`), because the house style's 44px touch floor outranks Fluid's density. Add a new control's selector to that rule.
 - Content pane: 32px top padding (24px under 768px), 16–40px sides, 1200px max width. The archive grid follows the pane, not the viewport: 1 column below 480px, 2 from 480px, 3 from 780px.
+- Save pages: one centered article column up to 720px. "On this page" joins as a 160px right rail, 56px away, only when the pane fits all three (936px); its rows are 32px under a fine pointer and 44px on touch.
 
 ## Surfaces, shape and motion
 
@@ -64,6 +65,7 @@ Section (20px) is a Taste role Fluid does not have. Inside a Fluid component use
 - **2026-12-02 · Browser and install icons.** Reuse the sidebar's paper-on-ink archive mark so Taste is recognizable outside the site. Thicken the glyph enough to read at 16px.
 - **2026-12-03 · The shell holds still between pages.** The primary nav sits directly under the brand on every page, with Index's search and topic filter below it; a collapsed sidebar stays collapsed on the next page; every page intro uses the one `.lede` rule. Classic scrollbars were checked and do not move the content's left edge, so the root has no `scrollbar-gutter`.
 - **2026-12-03 · Reading text and text-only evidence on the scale.** Reading-page summaries and section paragraphs use the Reading role at `32em` (Jakarta's wide `ch` made `65ch` about 86 characters), the mono numerals and labels measured in #14 are at least 12px, and title images that only repeat the `h1` are removed. On the Evidence wall, an essay's frame shows only its first extracted rules from that topic, and a save with no image or rules adds no frame, since the card copy already gives its kind and title. The inspector's text-only pane is tracked in #12.
+- **2026-12-04 · One sidebar, contents on the right.** Save pages had the site sidebar plus a 180px contents column with "← Index"; at 1024px the pair left the article 465px. The contents list became a right rail that appears only where its space would otherwise be empty, "← Index" went (the sidebar and breadcrumb already lead there), and the breadcrumb now ends with the page's own name, as on Fluid's docs pages.
 
 ## Quoted artifacts
 

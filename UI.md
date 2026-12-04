@@ -18,7 +18,7 @@ Read [DESIGN.md](DESIGN.md) for the palette mapping, type roles and decisions. T
 - Controls scoped to one page join the sidebar through `Base`'s props (the index passes `topics`). Filters are `SidebarMenuButton` with `aria-pressed` and `aria-current={undefined}`, plus a `SidebarMenuBadge` count. Search is the registry `SidebarSearchField` block. Page controls go below the primary nav, never in `SidebarHeader`, so Index, Topics, Notes and About start at the same place on every page.
 - The desktop open state persists in Fluid's `sidebar_state` cookie. Pages are static, so a head script in `Base.astro` marks a collapsed sidebar before first paint and `SiteShell` hands that state to the provider on hydration. If the shell has not started hydrating 3s after `load`, the script drops that mark so primary navigation stays visible.
 - Below 768px the same sidebar is Fluid's drawer. Don't add a second mobile menu. `SiteShell` returns focus after the drawer closes; the `<noscript>` style in `Base.astro` is the no-JS fallback.
-- The breadcrumb marks a section as the current page only on that section's own URL; inside it (a save, a topic) the section is a link.
+- The breadcrumb marks a section as the current page only on that section's own URL; inside it (a save, a topic) the section is a link and the page's own title follows as the current page.
 
 ## Buttons: Button
 
@@ -63,7 +63,7 @@ Use `Dialog` for anything modal. Controlled dialogs without a `DialogTrigger` re
 These stay hand-built. Each is a reading or editorial element, not a lookalike control:
 
 - **Evidence wall tiles** (`TopicArchive.tsx`). A CSS-columns masonry of links that open the inspector but still navigate on modifier-click. `CardGroup` is a fixed grid and `Card.onClick` receives no event, so it can't preserve the link.
-- **Topic list, Notes list and detail-page table of contents** (`.astro` pages). Static navigation with no state; a scroll spy marks the current section. The back link above them is a ghost `Button` (`BackLink` in `ArticleActions.tsx`), and previous/next is a `CardGroup` of `Card href` (`PrevNext.tsx`).
+- **Topic list, Notes list and detail-page table of contents** (`.astro` pages). Static navigation with no state; a scroll spy marks the current section. The detail-page contents is the "On this page" right rail, shown only on wide panes. The topic page's back link is a ghost `Button` (`BackLink` in `ArticleActions.tsx`), and previous/next is a `CardGroup` of `Card href` (`PrevNext.tsx`).
 - **Quoted demos** (`src/components/demos/`). They reproduce the studied interface, including its own controls (the Ledger's Undo buttons and the popover samples). Everything else that is pressable in them, the press samples, speed, Replay and Copy, is Fluid `Button`.
   The Linear dark demo goes the other way: its comment card is real Fluid `Card`, `Input` and `Button`, themed by token overrides on `.linear-dark`, with `Switch` and `CodeBlock` in the Taste chrome around it. Its actions only change local demo state.
 

@@ -266,12 +266,19 @@
 .draft-badge { display: inline-block; font-family: var(--font-mono); font-size: 11px; color: var(--pen); box-shadow: 0 0 0 1px currentColor; border-radius: 3px; padding: 0 5px; margin-left: 8px; vertical-align: 3px; }
 
 /* save page */
-.page4 { display: grid; grid-template-columns: 180px minmax(0, 640px); gap: 64px; padding: 10px 0 60px; }
-.toc { position: sticky; top: 24px; align-self: start; font-size: 14px; display: flex; flex-direction: column; gap: 2px; }
-@container (max-width: 700px) { .page4 { grid-template-columns: minmax(0, 1fr); } .toc { display: none; } }
-.toc a[href^="#"] { min-height: 44px; display: flex; align-items: center; padding: 5px 0; color: var(--mute2); transition: color 140ms ease-out; }
+/* One centered article column. "On this page" joins as a right rail only when the pane fits 720 + 56 + 160px,
+   so it fills space that would otherwise sit empty and never narrows the article. */
+.page4 { display: grid; grid-template-columns: minmax(0, 720px); justify-content: center; column-gap: 56px; padding: 10px 0 60px; }
+.toc { display: none; }
+@container (min-width: 936px) {
+  .page4 { grid-template-columns: minmax(0, 720px) 160px; }
+  .toc { position: sticky; top: 24px; align-self: start; font-size: 14px; display: flex; flex-direction: column; }
+}
+.toc-title { min-height: 32px; display: flex; align-items: center; font-size: var(--fs-body); color: var(--mute2); }
+/* Fluid's 32px row under a fine pointer; the house 44px floor on touch. */
+.toc a[href^="#"] { min-height: 32px; display: flex; align-items: center; color: var(--mute2); transition: color 140ms ease-out; }
+@media (pointer: coarse) { .toc a[href^="#"] { min-height: 44px; } }
 .toc a[href^="#"].on { color: var(--pen); }
-.toc .back-link { align-self: start; margin-bottom: 18px; }
 .toc .n { font-family: var(--font-mono); font-size: 12px; color: var(--pen); margin-right: 6px; }
 .dhead h1 { margin-top: 4px; }
 .dhead .type-label { display: block; margin-bottom: 6px; }
