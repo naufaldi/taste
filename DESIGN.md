@@ -24,7 +24,7 @@ Fluid components read stock shadcn and Fluid tokens. `src/styles/global.css` fil
 | `--fluid-accent` | `--color-text` (ink) | Switch track when on, since fills stay ink |
 | `--destructive` | `--color-error` | Destructive button text and wash |
 
-Ink blue appears only as small marks: the hero's emphasized word, section and list numbers, counts, observation borders, link hover, the focus ring and text selection. Fills and selected rows stay ink. Taste is light only: the `.dark` block that Fluid installs was removed and must stay out.
+Ink blue appears only as small marks: the hero's emphasized word, section and list numbers, counts, link hover, the focus ring and text selection. Fills and selected rows stay ink. Taste is light only: the `.dark` block that Fluid installs was removed and must stay out.
 
 ## Typography
 
@@ -63,6 +63,7 @@ Section (20px) is a Taste role Fluid does not have. Inside a Fluid component use
 - **2026-12-02 · Typography.** Plus Jakarta Sans chosen over Inter, Instrument Sans, IBM Plex Sans, Hanken Grotesk and Bricolage Grotesque for a warmer notebook voice that still holds compact UI. The index hero's single blue word is an editorial exception.
 - **2026-12-02 · Browser and install icons.** Reuse the sidebar's paper-on-ink archive mark so Taste is recognizable outside the site. Thicken the glyph enough to read at 16px.
 - **2026-12-03 · The shell holds still between pages.** The primary nav sits directly under the brand on every page, with Index's search and topic filter below it; a collapsed sidebar stays collapsed on the next page; every page intro uses the one `.lede` rule. Classic scrollbars were checked and do not move the content's left edge, so the root has no `scrollbar-gutter`.
+- **2026-12-04 · Claims are rows, not cards.** A save page's claim lists (`great()` in `saves.ts`: Color, Animation, Why it's great) were stacks of identical gray boxes, each with a ring and a blue left rule, which read as generated. They now use the takeaway list's hairline rows. Where a claim comes from (Observed, My recreation) is a muted caption beside its title, not a colored uppercase pill, so it stays in the palette and the no-uppercase rule. Section paragraphs get 12px between them. A redesign of Why it's great is still open in #11.
 
 ## Quoted artifacts
 

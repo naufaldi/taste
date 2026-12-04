@@ -64,7 +64,8 @@ export const LINEAR_TOKENS: [string, string, number][] = [
 
 const darkDemo = `<div class="box" style="background:#08090a;padding:34px;color:#f7f8f8"><div style="font:500 30px/1.1 var(--font-sans);letter-spacing:-.03em;max-width:420px">The product development system</div><p style="color:#b2b4b4;margin-top:10px">Supporting text sits one step down.</p><div style="display:flex;gap:10px;margin-top:20px"><span style="background:#f7f8f8;color:#08090a;padding:7px 14px;border-radius:99px;font-size:13px">Sign up</span><span style="border:1px solid #212324;color:#b2b4b4;padding:7px 14px;border-radius:99px;font-size:13px">Log in</span></div><div style="font-family:var(--font-mono);font-size:12px;margin-top:22px;border:1px solid #212324;background:#0b0c0d;border-radius:10px;padding:14px;color:#57595c">muted #57595c: fine for decoration, too dim for reading</div></div>`;
 
-const great = (a: [string, string][]) => `<ul class="great">${a.map(([b, p]) => `<li><b>${b}</b><span>${p}</span></li>`).join('')}</ul>`;
+// The optional third entry says where a claim comes from, such as “Observed” or “My recreation”.
+const great = (a: [string, string, string?][]) => `<ul class="great">${a.map(([b, p, from]) => `<li><b>${b}</b>${from ? `<small>${from}</small>` : ''}<span>${p}</span></li>`).join('')}</ul>`;
 
 const srcSections = (topic: string): Section[] => [
   sec('what', 'What it’s for', `<p class="lead">${topic === 'motion' ? 'Motion reference.' : topic === 'type' ? 'Type reference.' : 'Layout and visual reference.'}</p>`),
@@ -98,9 +99,9 @@ export const SAVES: Save[] = [
       {
         key: 'animation', title: 'Animation', demo: 'ledger',
         html: great([
-          ['Hover → highlight dependents', '<span class="obs o">observed</span>Pointing at Undo reveals what builds on that change. Motion is used to explain, not to decorate.'],
-          ['Fast, ease-out, background only', '<span class="obs g">my recreation</span>150ms ease-out on background and border. No movement, so the list never jumps.'],
-          ['Undo = fade + strike, not removal', '<span class="obs g">my recreation</span>The row stays in place, so you can redo. Nothing shifts under your cursor.'],
+          ['Hover → highlight dependents', 'Pointing at Undo reveals what builds on that change. Motion is used to explain, not to decorate.', 'Observed'],
+          ['Fast, ease-out, background only', '150ms ease-out on background and border. No movement, so the list never jumps.', 'My recreation'],
+          ['Undo = fade + strike, not removal', 'The row stays in place, so you can redo. Nothing shifts under your cursor.', 'My recreation'],
         ]),
       },
       sec('why', 'Why it’s great', great([
