@@ -18,13 +18,14 @@ Fluid components read stock shadcn and Fluid tokens. `src/styles/global.css` fil
 | `--border` | `--color-line` (200) | Card outlines, dividers |
 | `--hover` / `--active` | ink at 5% / 8% | Fluid hover fill, selected row, pressed state |
 | `--tint` / `--tint-hover` | ink at 8% / 6.5% | Secondary button fill |
+| `--pen-tint` (Taste role) | ink blue at 7% | Emphasis tint: the topic inspector's takeaway only |
 | `--selected` | paper 300 | Reserved for Fluid's merged selection (no installed component reads it yet) |
 | `--shadow-color` | ink at 7% | Every `--shadow-1`…`--shadow-8` elevation step |
 | `--focus-ring` | `--color-accent` (ink blue) | Keyboard focus ring, the only blue in the chrome |
 | `--fluid-accent` | `--color-text` (ink) | Switch track when on, since fills stay ink |
 | `--destructive` | `--color-error` | Destructive button text and wash |
 
-Ink blue appears only as small marks: the hero's emphasized word, section and list numbers, counts, observation borders, link hover, the focus ring and text selection. Fills and selected rows stay ink. Taste is light only: the `.dark` block that Fluid installs was removed and must stay out.
+Ink blue appears only as small marks: the hero's emphasized word, section and list numbers, counts, observation borders, link hover, the focus ring and text selection. Fills and selected rows stay ink. The one blue fill is `--pen-tint` behind the inspector's takeaway, so the lesson a save proves is the only colored block in the dialog. Taste is light only: the `.dark` block that Fluid installs was removed and must stay out.
 
 ## Typography
 
@@ -62,6 +63,7 @@ Section (20px) is a Taste role Fluid does not have. Inside a Fluid component use
 - **2026-12-02 · Corners.** Controls move from 4px to Fluid's 8px `rounded` shape so they stay concentric inside 12px cards and dialogs.
 - **2026-12-02 · Typography.** Plus Jakarta Sans chosen over Inter, Instrument Sans, IBM Plex Sans, Hanken Grotesk and Bricolage Grotesque for a warmer notebook voice that still holds compact UI. The index hero's single blue word is an editorial exception.
 - **2026-12-02 · Browser and install icons.** Reuse the sidebar's paper-on-ink archive mark so Taste is recognizable outside the site. Thicken the glyph enough to read at 16px.
+- **2026-12-03 · Takeaway tint.** The topic inspector's takeaway sits on ink blue at 7% (`--pen-tint`) behind its 2px ink-blue rule, so the lesson a save proves is the one colored block in the dialog; the facts below drop to muted caption labels with ink values. This is Taste's one exception to the shared no-tint, no-accent-area rule. The label inside stays muted, because headings are never in the accent and ink blue on the tint measures APCA Lc 73.9, under the house 75.
 - **2026-12-03 · The shell holds still between pages.** The primary nav sits directly under the brand on every page, with Index's search and topic filter below it; a collapsed sidebar stays collapsed on the next page; every page intro uses the one `.lede` rule. Classic scrollbars were checked and do not move the content's left edge, so the root has no `scrollbar-gutter`.
 
 ## Quoted artifacts

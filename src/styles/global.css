@@ -131,6 +131,7 @@
   --fluid-accent: var(--color-text);
   --tint: color-mix(in oklab, var(--color-text) 8%, transparent);
   --tint-hover: color-mix(in oklab, var(--color-text) 6.5%, transparent);
+  --pen-tint: color-mix(in oklab, var(--color-accent) 7%, transparent);
   --z-sticky: 30;
   --z-overlay: 40;
   --z-modal: 50;

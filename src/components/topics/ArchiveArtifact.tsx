@@ -1,5 +1,5 @@
 import type { ArchiveSave, PaletteToken, TopicLearning } from './archive-utils';
-import { guidanceFor, kindLabelFor } from './archive-utils';
+import { kindLabelFor } from './archive-utils';
 import { thumbSizeFor } from '@/data/thumbs';
 
 interface ArchiveArtifactProps {
@@ -14,19 +14,19 @@ export default function ArchiveArtifact({ save, paletteTokens, lessons = [], mod
 
   if (save.type === 'blog') {
     return (
-      <div className={`topic-artifact topic-artifact-essay${detail ? ' topic-artifact-detail' : ''}`}>
+      <div className="topic-artifact topic-artifact-essay">
         <span>{kindLabelFor(save)}</span>
         {lessons.length ? (
           <>
             <b>Rules extracted</b>
             <ol>
-              {lessons.slice(0, detail ? 4 : 2).map((learning) => <li key={learning.title}>{learning.title}</li>)}
+              {lessons.slice(0, 2).map((learning) => <li key={learning.title}>{learning.title}</li>)}
             </ol>
           </>
         ) : (
           <>
             <b>{save.title}</b>
-            <p>{detail ? guidanceFor(save).steal : save.why}</p>
+            <p>{save.why}</p>
           </>
         )}
       </div>
@@ -45,7 +45,7 @@ export default function ArchiveArtifact({ save, paletteTokens, lessons = [], mod
 
   if (!save.thumb) {
     return (
-      <div className={`topic-artifact topic-artifact-empty${detail ? ' topic-artifact-detail' : ''}`}>
+      <div className="topic-artifact topic-artifact-empty">
         <span>{kindLabelFor(save)}</span>
         <b>{save.title}</b>
       </div>

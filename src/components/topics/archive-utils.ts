@@ -157,6 +157,11 @@ export const kindLabelFor = (save: ArchiveSave) => {
   return kindLabels[save.type];
 };
 
+// Essays render as a text card even when they carry a cover image, so only a
+// non-essay screenshot or palette counts as something to look at.
+export const hasVisualEvidence = (save: ArchiveSave) =>
+  save.type !== 'blog' && Boolean(save.palette || save.thumb);
+
 export const hostOf = (url?: string) => {
   if (!url) return 'Local breakdown';
   try {
