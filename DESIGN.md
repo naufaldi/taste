@@ -25,7 +25,7 @@ Fluid components read stock shadcn and Fluid tokens. `src/styles/global.css` fil
 | `--fluid-accent` | `--color-text` (ink) | Switch track when on, since fills stay ink |
 | `--destructive` | `--color-error` | Destructive button text and wash |
 
-Ink blue appears only as small marks: the hero's emphasized word, section and list numbers, counts, the current table-of-contents item, observation borders, link hover, the focus ring and text selection. Fills and selected rows stay ink. The one blue fill is `--pen-tint` behind the inspector's takeaway, so the lesson a save proves is the only colored block in the dialog. Taste is light only: the `.dark` block that Fluid installs was removed and must stay out.
+Ink blue appears only as small marks: the hero's emphasized word, section and list numbers, counts, the current table-of-contents item, link hover, the focus ring and text selection. Fills and selected rows stay ink. The one blue fill is `--pen-tint` behind the inspector's takeaway, so the lesson a save proves is the only colored block in the dialog. Taste is light only: the `.dark` block that Fluid installs was removed and must stay out.
 
 ## Typography
 
@@ -68,6 +68,7 @@ Section (20px) is a Taste role Fluid does not have. Inside a Fluid component use
 - **2026-12-03 · The shell holds still between pages.** The primary nav sits directly under the brand on every page, with Index's search and topic filter below it; a collapsed sidebar stays collapsed on the next page; every page intro uses the one `.lede` rule. Classic scrollbars were checked and do not move the content's left edge, so the root has no `scrollbar-gutter`.
 - **2026-12-03 · Reading text and text-only evidence on the scale.** Reading-page summaries and section paragraphs use the Reading role at `32em` (Jakarta's wide `ch` made `65ch` about 86 characters), the mono numerals and labels measured in #14 are at least 12px, and title images that only repeat the `h1` are removed. On the Evidence wall, an essay's frame shows only its first extracted rules from that topic, and a save with no image or rules adds no frame, since the card copy already gives its kind and title. The inspector's text-only pane is tracked in #12.
 - **2026-12-04 · One sidebar, contents on the right.** Save pages had the site sidebar plus a 180px contents column with "← Index"; at 1024px the pair left the article 465px. The contents list became a right rail that appears only where its space would otherwise be empty, "← Index" went (the sidebar and breadcrumb already lead there), and the breadcrumb now ends with the page's own name, as on Fluid's docs pages.
+- **2026-12-04 · Claims are rows, not cards.** A save page's claim lists (`great()` in `saves.ts`: Color, Animation, Why it's great) were stacks of identical gray boxes, each with a ring and a blue left rule, which read as generated. They now use the takeaway list's hairline rows. Where a claim comes from (Observed, My recreation) is a muted caption beside its title, not a colored uppercase pill, so it stays in the palette and the no-uppercase rule. Section paragraphs get 12px between them. A redesign of Why it's great is still open in #11.
 
 ## Quoted artifacts
 
