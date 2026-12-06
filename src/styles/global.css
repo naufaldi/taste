@@ -190,6 +190,26 @@
   html[data-sidebar-collapsed] .site-shell > [data-slot="sidebar"] { width: 0 !important; }
   html[data-sidebar-collapsed] .site-shell > [data-slot="sidebar-inset"] { margin-left: 0.5rem; }
 }
+/* Page changes: a cross-document view transition (DESIGN.md "Motion"). Each page is still a full load, so the
+   browser keeps its own scroll restoration, focus reset and back/forward cache; browsers without support cut instantly.
+   The old page fades out as one viewport image, so the sidebar and toolbar, identical on both pages, hold still.
+   Only the incoming content pane moves: Base.astro unnames it on the outgoing page and marks Back. */
+@view-transition { navigation: auto; }
+html:active-view-transition .site-content { view-transition-name: site-content; }
+html[data-page-leaving] .site-content { view-transition-name: none; }
+/* A phone link tapped in the open drawer: the drawer and scrim fade out above the incoming content. */
+body > [role="dialog"][data-mobile] { view-transition-name: site-drawer; }
+body > div:has(+ [role="dialog"][data-mobile]) { view-transition-name: site-drawer-scrim; }
+::view-transition-group(site-drawer), ::view-transition-group(site-drawer-scrim) { z-index: 1; }
+::view-transition-group(*) { animation-duration: 220ms; }
+::view-transition-old(*) { animation-duration: 140ms; animation-timing-function: var(--ease-out); }
+::view-transition-new(root) { animation-duration: 140ms; animation-timing-function: var(--ease-out); }
+::view-transition-new(site-content) { animation: page-in 220ms var(--ease-out) both; }
+html:active-view-transition-type(back)::view-transition-new(site-content) { --page-from: -12px; }
+@keyframes page-in { from { opacity: 0; translate: var(--page-from, 12px) 0; } }
+@media (prefers-reduced-motion: reduce) {
+  @keyframes page-in { from { opacity: 0; } }
+}
 .logo { min-height: 44px; display: flex; align-items: center; gap: 8px; padding-inline: 4px; font: var(--weight-strong) var(--type-title) var(--font-body); }
 .logo-byline { color: var(--color-text-muted); font-weight: 400; }
 .site-mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--color-text); color: var(--color-page); }

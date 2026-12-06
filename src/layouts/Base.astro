@@ -71,6 +71,22 @@ const structuredData = article ? {
         }, 3000));
       }
     </script>
+    <!-- Hold the first render until the content pane is parsed, so a page transition never captures a half-parsed, blank page (seen after a redirect). -->
+    <link rel="expect" href="#main" blocking="render" />
+    <script is:inline>
+      /* Page transitions (global.css): the outgoing page fades as one image, so its content pane drops its name;
+         a Back traversal enters from the left. pagereveal also runs on a back/forward cache restore, so it clears the mark. */
+      addEventListener('pageswap', (event) => {
+        if (event.viewTransition) document.documentElement.setAttribute('data-page-leaving', '');
+      });
+      addEventListener('pagereveal', (event) => {
+        document.documentElement.removeAttribute('data-page-leaving');
+        const activation = window.navigation && navigation.activation;
+        if (event.viewTransition && activation && activation.navigationType === 'traverse' && activation.from && activation.entry.index < activation.from.index) {
+          event.viewTransition.types.add('back');
+        }
+      });
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
