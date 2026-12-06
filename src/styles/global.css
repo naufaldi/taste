@@ -250,32 +250,40 @@
 .topic-later { margin: 26px 0 60px; font-family: var(--font-mono); font-size: 12px; color: var(--mute2); }
 
 /* save page */
-.page4 { display: grid; grid-template-columns: 180px minmax(0, 640px); gap: 64px; padding: 10px 0 60px; }
-.toc { position: sticky; top: 24px; align-self: start; font-size: 14px; display: flex; flex-direction: column; gap: 2px; }
-@container (max-width: 700px) { .page4 { grid-template-columns: minmax(0, 1fr); } .toc { display: none; } }
-.toc a { min-height: 44px; display: flex; align-items: center; padding: 5px 0; color: var(--mute2); transition: color 140ms ease-out; }
-.toc a.on { color: var(--ink); }
-.toc .back { margin-bottom: 18px; font-family: var(--font-mono); font-size: 12px; }
-.toc .n { font-family: var(--font-mono); font-size: 11px; color: var(--pen); margin-right: 6px; }
+/* One centered article column. "On this page" joins as a right rail only when the pane fits 720 + 56 + 160px,
+   so it fills space that would otherwise sit empty and never narrows the article. */
+.page4 { display: grid; grid-template-columns: minmax(0, 720px); justify-content: center; column-gap: 56px; padding: 10px 0 60px; }
+.toc { display: none; }
+@container (min-width: 936px) {
+  .page4 { grid-template-columns: minmax(0, 720px) 160px; }
+  .toc { position: sticky; top: 24px; align-self: start; font-size: 14px; display: flex; flex-direction: column; }
+}
+.toc-title { min-height: 32px; display: flex; align-items: center; font-size: var(--fs-body); color: var(--mute2); }
+/* Fluid's 32px row under a fine pointer; the house 44px floor on touch. */
+.toc a[href^="#"] { min-height: 32px; display: flex; align-items: center; color: var(--mute2); transition: color 140ms ease-out; }
+@media (pointer: coarse) { .toc a[href^="#"] { min-height: 44px; } }
+.toc a[href^="#"].on { color: var(--pen); }
+.toc .n { font-family: var(--font-mono); font-size: 12px; color: var(--pen); margin-right: 6px; }
 .dhead h1 { margin-top: 4px; }
 .dhead .type-label { display: block; margin-bottom: 6px; }
 .dhead p { color: var(--mute2); margin-top: 12px; max-width: 60ch; }
-.dhead .src { min-height: 44px; display: inline-flex; align-items: center; font-family: var(--font-mono); font-size: 12px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); }
-.tagrow { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+.tagrow { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+/* The ghost button's arrow sits 12px in; pull it out so it lines up with the content edge. */
+.back-link { margin-inline-start: -12px; }
 .sec4 { padding-top: 56px; scroll-margin-top: 16px; }
 .sec4:first-of-type { padding-top: 44px; }
 .sec4 > h2 { font: var(--weight-strong) var(--type-section) var(--font-body); display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
 .sec4 > h2 .n { font-family: var(--font-mono); font-size: 12px; color: var(--pen); }
 .sec4.skillsec { opacity: 0.9; }
-.pn { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 56px; }
-.pn a { box-shadow: var(--raised); background: var(--card-bg); border-radius: 0; padding: 14px 16px; transition: box-shadow 140ms ease-out; }
-@media (hover: hover) and (pointer: fine) { .pn a:hover { box-shadow: var(--raised-hover); } }
-.pn a small { display: block; font-family: var(--font-mono); font-size: 11px; color: var(--mute2); }
-.pn a b { font-family: var(--font-body); font-size: 22px; font-weight: 750; letter-spacing: -0.02em; }
-.pn a:last-child { text-align: right; }
+.pn { margin-top: 56px; }
+/* Card titles use the Title role, as on the index save cards. */
+.pn [data-slot="card-title"] { font: var(--weight-strong) var(--type-title) var(--font-body); }
+/* Before hydration the tracks come from the pane width; !important beats CardGroup's inline columns. */
+@container (max-width: 550px) { .pn { grid-template-columns: minmax(0, 1fr) !important; } }
 
 /* content blocks */
-.lead { font-size: 17px; line-height: 1.6; max-width: 640px; }
+/* Jakarta's ch is a wide zero; 32em holds reading lines near 65–70 characters. */
+.lead, .sec4 > p { max-width: 32em; }
 .box { background: var(--card-bg); border-radius: 0; overflow: hidden; box-shadow: var(--raised); }
 .heroimg { width: 100%; border-radius: 0; box-shadow: var(--raised); display: block; }
 .great { list-style: none; display: grid; gap: 10px; }
@@ -284,8 +292,10 @@
 .great span { color: var(--mute2); font-size: 14px; }
 .take { list-style: none; counter-reset: t; }
 .take li { counter-increment: t; display: grid; grid-template-columns: 34px 1fr; gap: 6px; padding: 14px 0; border-top: 1px solid var(--line); }
-.take li::before { content: counter(t, decimal-leading-zero); font-family: var(--font-mono); font-size: 11px; color: var(--mute2); padding-top: 3px; }
-.take b { font-weight: 600; display: block; }
+/* The section heading's rule already opens the list; with its 14px margin, the first row sits like the rest. */
+.take li:first-child { border-top: 0; padding-top: 0; }
+.take li::before { content: counter(t, decimal-leading-zero); font-family: var(--font-mono); font-size: 12px; color: var(--pen); padding-top: 3px; }
+.take b { font-weight: var(--weight-strong); display: block; }
 .take p { color: var(--mute2); font-size: 14px; margin-top: 2px; }
 .swatches { display: flex; gap: 10px; flex-wrap: wrap; }
 .sw { flex: 1 1 76px; } .sw div { height: 56px; border-radius: 6px; border: 1px solid rgb(0 0 0 / 0.13); }
@@ -294,19 +304,19 @@
 .obs.o { background: oklch(0.93 0.03 165); color: oklch(0.4 0.07 165); }
 .obs.g { background: oklch(0.95 0.03 80); color: oklch(0.45 0.09 70); }
 .skillnote { background: var(--card-bg); border: 1px dashed var(--color-line-control); border-radius: 0; padding: 14px 16px; font-size: 14px; margin-bottom: 14px; }
-.codeblock { background: var(--color-text); color: var(--color-page); border-radius: 0; padding: 18px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.6; overflow: auto; }
+.codeblock { background: var(--color-text); color: var(--color-page); border-radius: 0; padding: 18px; font-family: var(--font-mono); font-size: 13px; line-height: 1.6; overflow: auto; }
 .xgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .xc { padding: 14px 16px; }
-.xh { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mute2); margin-bottom: 10px; }
+.xh { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mute2); margin-bottom: 10px; }
 .xc ol { margin-left: 16px; line-height: 1.8; }
 .todo { color: var(--mute2); font-style: italic; }
 .ul { text-decoration: underline; text-underline-offset: 3px; }
 .hitlink { min-height: 44px; display: inline-flex; align-items: center; }
-h4 { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mute2); margin: 24px 0 8px; }
+h4 { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mute2); margin: 24px 0 8px; }
 
 /* palette table */
 .tok { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-.tok th { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute2); text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.tok th { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute2); text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
 .tok td { padding: 10px 14px; border-bottom: 1px solid var(--line); }
 .tok tr:last-child td { border-bottom: 0; }
 
@@ -318,8 +328,7 @@ h4 { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; 
 @container (max-width: 550px) {
   .note4 { grid-template-columns: 1fr; gap: 6px; }
   .note4 .mono[style*="right"], .note4 > span:last-child { text-align: left !important; }
-  .xgrid, .pn { grid-template-columns: 1fr; }
-  .pn a:last-child { text-align: left; }
+  .xgrid { grid-template-columns: 1fr; }
 }
 .site-footer { border-top: 1px solid var(--color-line); padding: 12px; display: grid; gap: 4px; font-family: var(--font-mono); font-size: 0.875rem; color: var(--color-text-muted); }
 .site-footer a { min-height: 44px; display: inline-flex; align-items: center; }

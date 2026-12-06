@@ -42,12 +42,14 @@ export interface TopicFilter {
 interface SiteShellProps {
   path: string;
   active: string;
+  /** The page's own name, shown as the last breadcrumb on a page inside a section. */
+  title: string;
   /** Present on the index: the archive search and topic filters join the sidebar. */
   topics?: TopicFilter[];
   children?: ReactNode;
 }
 
-export default function SiteShell({ path, active, topics, children }: SiteShellProps) {
+export default function SiteShell({ path, active, title, topics, children }: SiteShellProps) {
   const section = NAV.find(([name]) => name === active);
   return (
     <FluidProvider>
@@ -107,6 +109,11 @@ export default function SiteShell({ path, active, topics, children }: SiteShellP
                   <BreadcrumbItem>
                     {/* Only the section's own page is current; a save or topic inside it links back. */}
                     {section[1] === path ? <BreadcrumbPage>{section[0]}</BreadcrumbPage> : <BreadcrumbLink href={section[1]}>{section[0]}</BreadcrumbLink>}
+                  </BreadcrumbItem>
+                )}
+                {section && section[1] !== path && (
+                  <BreadcrumbItem>
+                    <BreadcrumbPage>{title}</BreadcrumbPage>
                   </BreadcrumbItem>
                 )}
               </BreadcrumbList>

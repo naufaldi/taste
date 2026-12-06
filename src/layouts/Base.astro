@@ -85,6 +85,6 @@ const structuredData = article ? {
         [data-sidebar="trigger"], [data-sidebar="group"]:has(> form[role="search"]), [data-sidebar="group"]:has([aria-pressed]), [data-slot="card-footer"] { display: none !important; }
       </style>
     </noscript>
-    <SiteShell client:load path={path} active={active} topics={topics}><slot /></SiteShell>
+    <SiteShell client:load path={path} active={active} title={title} topics={topics}><slot /></SiteShell>
   </body>
 </html>

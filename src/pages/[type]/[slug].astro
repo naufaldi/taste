@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
-import TopicTags from '../../components/TopicTags';
+import { ArticleLinks } from '../../components/ArticleActions';
+import PrevNext from '../../components/PrevNext';
 import LedgerDemo from '../../components/demos/LedgerDemo';
 import AnimTipsDemo from '../../components/demos/AnimTipsDemo.astro';
 import PaletteTable from '../../components/demos/PaletteTable.astro';
@@ -20,21 +21,12 @@ const next = SAVES[(i + 1) % SAVES.length];
 ---
 <Base title={save.title} active="Index" desc={save.why} article={save.type === 'source' ? undefined : { source: save.source }}>
   <div class="page4">
-    <nav class="toc" aria-label="Sections">
-      <a class="back" href="/">← Index</a>
-      {save.sections.map((s, j) => (
-        <a href={`#sec-${j}`} class={j ? '' : 'on'}>
-          {s.key === 'skill' ? '→ skill' : <Fragment><span class="n">{String(j + 1).padStart(2, '0')}</span>{s.title}</Fragment>}
-        </a>
-      ))}
-    </nav>
     <article>
       <div class="dhead">
         <span class="type-label">{save.sub}</span>
         <h1>{save.title}</h1>
         <p>{save.why}</p>
-        {save.source && <a class="src" href={save.source} target="_blank" rel="noopener">source ↗</a>}
-        <TopicTags topics={save.topics.map((t) => ({ href: `/topics/${t}/`, label: TOPICS[t][0] }))} />
+        <ArticleLinks source={save.source} topics={save.topics.map((t) => ({ href: `/topics/${t}/`, label: TOPICS[t][0] }))} />
       </div>
       {save.sections.map((s, j) => (
         <section class={`sec4${s.key === 'skill' ? ' skillsec' : ''}`} id={`sec-${j}`}>
@@ -50,11 +42,17 @@ const next = SAVES[(i + 1) % SAVES.length];
           {s.demoFirst === false && s.demo === 'darkdemo' && <LinearDarkDemo client:load />}
         </section>
       ))}
-      <div class="pn">
-        <a href={`/${prev.slug}/`}><small>← previous</small><b>{prev.title}</b></a>
-        <a href={`/${next.slug}/`}><small>next →</small><b>{next.title}</b></a>
-      </div>
+      <PrevNext client:visible prev={{ href: `/${prev.slug}/`, title: prev.title }} next={{ href: `/${next.slug}/`, title: next.title }} />
     </article>
+    {/* After the article so focus order follows the reading order; the rail sits to its right. */}
+    <nav class="toc" aria-labelledby="toc-title">
+      <p class="toc-title" id="toc-title">On this page</p>
+      {save.sections.map((s, j) => (
+        <a href={`#sec-${j}`} class={j ? '' : 'on'}>
+          {s.key === 'skill' ? '→ skill' : <Fragment><span class="n">{String(j + 1).padStart(2, '0')}</span>{s.title}</Fragment>}
+        </a>
+      ))}
+    </nav>
   </div>
   <script>
     const toc = [...document.querySelectorAll('.toc a[href^="#sec-"]')];
@@ -64,6 +62,8 @@ const next = SAVES[(i + 1) % SAVES.length];
       secs.forEach((s, j) => {
         if (s.getBoundingClientRect().top < 140) cur = j;
       });
+      // Short last sections never reach the line; at the page bottom the last one is the one being read.
+      if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2) cur = secs.length - 1;
       toc.forEach((a, j) => a.classList.toggle('on', j === cur));
     };
     addEventListener('scroll', spy, { passive: true });
