@@ -4,6 +4,7 @@ const montra = 'https://ingotui.com/components/montra-dashboard-page-3821482';
 const montraPreview = 'https://ingotui.com/library-preview/montra/montra-dashboard-page-3821482';
 const heroes = 'https://x.com/1Aakib/status/2129559480958611794';
 const tulytix = 'https://x.com/uihashir/status/2129739462309724333';
+const serifs = 'https://x.com/hussain_mu20778/status/2129815383666511986';
 
 function hero(number: number, height: number, title: string, alt: string, lesson: string): SaveEvidence {
   const ordinal = String(number).padStart(2, '0');
@@ -24,6 +25,107 @@ function hero(number: number, height: number, title: string, alt: string, lesson
 }
 
 export const SAVE_STUDIES: Save[] = [
+  {
+    slug: 'source/serif-specimens',
+    type: 'source',
+    sub: 'Source · Muddasir · X',
+    title: '10 serif specimens',
+    source: serifs,
+    thumb: '/thumbs/serif-specimens/06-480.webp',
+    why: 'Shortlist a face from the specimen; choose it with your own copy at its smallest intended size.',
+    topics: ['type'],
+    sections: [
+      {
+        key: 'overview',
+        title: 'Overview',
+        html: `<p class="lead">Muddasir’s “Some of my favorite serif fonts” collects ten square specimens. Each face spells its own name in white on a different blurred color field. The post shows a display impression, not a controlled comparison or a test of paragraph reading.</p>`,
+      },
+      {
+        key: 'review',
+        title: 'Senior review',
+        html: `<p><b>Keep the shortlist, not the ranking.</b> The repeated frame makes the set easy to scan. Cormorant’s fine strokes and Fraunces’s heavier curves offer two noticeably different headline voices. But the words, apparent sizes, and backgrounds all change at once. Libre Baskerville’s long name fills more of the card than Zodiak’s short one; that says little about how the same headline would wrap.</p>
+          <p><b>Practical hot take:</b> Pick the reading face first. Let a paragraph-sized candidate like Source Serif 4 or Merriweather set a baseline, then ask a second face to win one specific job, such as giving the lead headline a distinct voice. If it only wins on a gradient, or loses at the narrowest width, keep the single family. In a dense product UI, the existing sans may already do both jobs better.</p>
+          <p><b>Watch the hairlines, counters, and line breaks.</b> A bright band behind white letters can steal the edge even when the rest of the card is dark. Compare first on plain paper at the same CSS size, then match apparent size by eye. If a family actually ships an optical-size axis, <a class="ul" href="https://developer.mozilla.org/en-US/docs/Web/CSS/font-optical-sizing">optical sizing</a> lets the font adjust its forms by size. It is not the same as making the display cut smaller, and a still cannot tell you which cut or axis value was used.</p>`,
+      },
+      {
+        key: 'layout',
+        title: 'Layout',
+        html: `<p>All ten cards in post order. The centered name is the only type sample on each card. The notes name visible details and suggest what to try next; they do not infer font settings, language coverage, or a license from the image.</p>`,
+        evidence: [
+          {
+            title: 'Sentient',
+            alt: 'Sentient in white over slate blue and rust, with a curved capital S and short lowercase serifs.',
+            lesson: 'The S leads a short run of upright strokes in “entient.” Try it on a two-line title with diagonals and descenders too; the even texture of this name is not a spacing test.',
+          },
+          {
+            title: 'Merriweather',
+            alt: 'Merriweather in white above an amber sweep, with a broad M and distinct lowercase counters.',
+            lesson: 'The broad M and w make this a useful candidate for checking line length. Audition it in the smallest prose role you plan to use; check that the counters stay clear without making the text column too wide.',
+          },
+          {
+            title: 'Cormorant',
+            alt: 'Cormorant over an indigo and periwinkle field, with fine horizontal strokes and rounded lowercase forms.',
+            lesson: 'The thin joins and small-looking lowercase get their character from the space around them. Start with a short display line on a flat field; at the narrow breakpoint, switch to a sturdier face if those strokes start disappearing.',
+          },
+          {
+            title: 'Zodiak',
+            alt: 'Zodiak over a violet arc, with the diagonal Z and k bracketing round lowercase forms.',
+            lesson: 'The Z and k make strong ends around a compact word. Compare kerning on your own capitals and punctuation, especially pairs like To and Wa, before adopting the specimen’s apparent tightness.',
+          },
+          {
+            title: 'Noto Serif',
+            alt: 'Noto Serif in two white words on dark teal with a red arc behind them.',
+            lesson: 'The two words show round lowercase next to a tall N and S, but only in Latin. If you are choosing Noto for multilingual work, check the script-specific fonts together on one line: watch relative size, baseline, and whether taller marks force extra leading.',
+          },
+          {
+            title: 'Fraunces',
+            alt: 'Fraunces in white against deep blue, with full rounded lowercase strokes and a bright violet sweep below.',
+            lesson: 'The rounded shapes supply enough personality without copying the backdrop. In the variable family, compare the softness axis with weight and optical size held steady. See whether the softer cut still reads well beside a quiet byline.',
+          },
+          {
+            title: 'Libre Baskerville',
+            alt: 'Libre Baskerville stretches across a dark field, crossing an orange and blue ribbon.',
+            lesson: 'This two-word label reaches across more of the square. Don’t squeeze your long headline to fit that silhouette: adjust the text measure or let it wrap, and check that the capital B does not dominate the line beside shorter words.',
+          },
+          {
+            title: 'Source Serif 4',
+            alt: 'Source Serif 4 in white across a yellow-to-blue band, with the numeral 4 at the end.',
+            lesson: 'The numeral makes it the only card that shows a digit. Try captions and text with the smaller optical cuts, not a scaled-down headline. Test dates and prices with the full numeral set before drawing conclusions from the 4.',
+          },
+          {
+            title: 'PT Serif',
+            alt: 'PT Serif in white across a pale blue patch below a red stripe, with two adjacent capitals before Serif.',
+            lesson: 'The opening initials make a denser block than the lowercase, while the pale patch weakens the edge of the white letters. Use real labels and abbreviations to test the capitals separately from your background contrast test.',
+          },
+          {
+            title: 'Hedvig Letters',
+            alt: 'Hedvig Letters in white over bands of pink, orange, and blue, with a descender in Hedvig and double t in Letters.',
+            lesson: 'The g descender and tall tt are useful landmarks for setting leading. In a two-line title, check whether a descender on line one crowds the capitals on line two; loosen line-height before reducing the type size.',
+          },
+        ].map(({ title, lesson, alt }, index) => {
+          const number = index + 1;
+          const ordinal = String(number).padStart(2, '0');
+          const stem = `/thumbs/serif-specimens/${ordinal}`;
+          return {
+            title: `${ordinal} · ${title}`,
+            lesson,
+            credit: `Muddasir · Image ${number} of 10`,
+            source: `${serifs}/photo/${number}`,
+            image: { src: `${stem}.webp`, srcset: `${stem}-480.webp 480w, ${stem}.webp 960w`, width: 960, height: 960, alt },
+          };
+        }),
+      },
+      {
+        key: 'try',
+        title: 'Try it in your work',
+        html: `<ol class="take">
+          <li><div><b>Make an audition, not another mood board</b><p>Pick two families and your current font as a control. Use the same two-line headline, paragraph, byline, date, and accented or mixed-script copy. Start with the same sizes, weights, and plain background. Then tune apparent size and leading for each role before comparing again.</p></div></li>
+          <li><div><b>Verify the cuts, then wire the winner</b><p>Get the fonts and check web licensing, supported scripts, real italic, and available axes with the publisher. Compare the documented axes in <a class="ul" href="https://github.com/undercasetype/Fraunces">Fraunces</a> and the optical sizes in <a class="ul" href="https://github.com/adobe-fonts/source-serif">Source Serif</a> if you shortlist them. Use real text, load only the licensed WOFF2 files for the roles you chose, and set a readable fallback. If the font provides optical sizing, start with <code>font-optical-sizing: auto</code>.</p></div></li>
+          <li><div><b>Try to disqualify it</b><p>At 1440px and 390px, try the longest real headline and smallest reading role at normal and 200% zoom. Block the font request once to catch awkward fallback wraps or clipped text. If you use a color field, compare the lightest patch under each line against the foreground. If the extra face still cannot beat the simpler pairing, drop it.</p></div></li>
+        </ol>`,
+      },
+    ],
+  },
   {
     slug: 'component/montra-dashboard',
     type: 'component',
