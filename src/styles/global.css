@@ -234,7 +234,15 @@ html:active-view-transition-type(back)::view-transition-new(site-content) { --pa
 .save-archive { margin-top: 48px; }
 .archive-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--color-line); }
 .archive-heading h2, .archive-empty h3 { font: var(--weight-strong) var(--type-section) var(--font-body); }
-.save-grid-frame { margin-top: 16px; }
+.save-grid-frame { position: relative; margin-top: 16px; }
+/* Search results that animate (use-flip-list.ts): leaving copies sit absolute in the frame, under the items. */
+.flip-frame { position: relative; }
+.flip-frame [data-flip-key] { position: relative; }
+/* Fluid Input + search icon + ghost clear button (SearchInput.tsx). */
+.search-input { position: relative; }
+.search-input input::-webkit-search-cancel-button, .search-input input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
+.search-input-icon { position: absolute; left: 12px; top: 50%; translate: 0 -50%; pointer-events: none; }
+.search-input-clear { position: absolute; right: 4px; top: 50%; translate: 0 -50%; display: flex; }
 /* Before hydration the tracks come from the pane width; !important beats CardGroup's inline columns. */
 .save-grid { grid-template-columns: minmax(0, 1fr) !important; }
 @container (min-width: 480px) { .save-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }

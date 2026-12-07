@@ -5,7 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardFooter, CardGroup, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { thumbSizeFor } from '@/data/thumbs';
-import { setArchiveFilter, useArchiveFilter } from './archive-store';
+import { useFlipList } from '@/lib/use-flip-list';
+import { onArchiveWillChange, setArchiveFilter, useArchiveFilter } from './archive-store';
 
 interface ArchiveCard {
   slug: string;
@@ -62,6 +63,8 @@ export default function SaveArchive({ saves, topicLabels, paletteTokens }: SaveA
   const openerRef = useRef<HTMLButtonElement | null>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const { ref, columns } = useColumns();
+  const capture = useFlipList(ref);
+  useEffect(() => onArchiveWillChange(capture), [capture]);
 
   const needle = query.trim().toLowerCase();
   const visible = saves.filter((save) =>
@@ -86,7 +89,7 @@ export default function SaveArchive({ saves, topicLabels, paletteTokens }: SaveA
           {visible.length > 0 && (
             <CardGroup columns={columns} separated border="outlined" className="save-grid">
               {visible.map((save) => (
-                <Card key={save.slug} href={`/${save.slug}/`} label={`Read ${save.title}`} className="save-card">
+                <Card key={save.slug} data-flip-key={save.slug} href={`/${save.slug}/`} label={`Read ${save.title}`} className="save-card">
                   <Cover save={save} paletteTokens={paletteTokens} />
                   <CardHeader>
                     <p className="save-kind">{save.kind}</p>
@@ -112,14 +115,14 @@ export default function SaveArchive({ saves, topicLabels, paletteTokens }: SaveA
               ))}
             </CardGroup>
           )}
+          {visible.length === 0 && (
+            <div className="archive-empty" data-flip-key="empty">
+              <h3>No matching saves</h3>
+              <p>{query.trim() ? <>Nothing matches “{query.trim()}”. Try another word or topic.</> : 'Try another topic.'}</p>
+              <Button variant="tertiary" onClick={() => setArchiveFilter({ query: '', topic: 'all' })}>Reset filters</Button>
+            </div>
+          )}
         </div>
-        {visible.length === 0 && (
-          <div className="archive-empty">
-            <h3>No matching saves</h3>
-            <p>Try another search or topic.</p>
-            <Button variant="tertiary" onClick={() => setArchiveFilter({ query: '', topic: 'all' })}>Reset filters</Button>
-          </div>
-        )}
       </section>
 
       {preview && (

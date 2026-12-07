@@ -21,7 +21,7 @@ import {
   SidebarTrigger,
   useSidebar,
 } from '@/components/ui/sidebar';
-import { SidebarSearchField } from '@/components/sidebar-app/search-field';
+import { SearchInput } from '@/components/SearchInput';
 import { setArchiveFilter, useArchiveFilter } from '@/components/archive/archive-store';
 
 const NAV = [
@@ -193,14 +193,12 @@ function ArchiveSearch() {
   const showResults = useShowResults();
   return (
     <form role="search" autoComplete="off" onSubmit={(event) => { event.preventDefault(); showResults(); }}>
-      <SidebarSearchField
-        type="search"
+      <SearchInput
         enterKeyHint="search"
         placeholder="Search saves"
         aria-label="Search saves"
-        shortcut={null}
         value={query}
-        onChange={(event) => setArchiveFilter({ query: event.target.value })}
+        onValueChange={(next) => setArchiveFilter({ query: next })}
       />
     </form>
   );
