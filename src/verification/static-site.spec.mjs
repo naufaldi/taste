@@ -49,3 +49,32 @@ test('built pages agree with the sitemap URL form in metadata and internal page 
     }
   }
 });
+
+for (const [path, source, count] of [
+  ['/source/ten-hero-sections/', 'https://x.com/1Aakib/status/2129559480958611794', 10],
+  ['/source/tulytix-landing/', 'https://x.com/uihashir/status/2129739462309724333', 4],
+]) {
+  test(`${path} keeps every source image beside its lesson without eager loading`, () => {
+    const tags = [...elements(parse(readFileSync(pages.get(path), 'utf8')))];
+    const figures = tags.filter((tag) => tag.tagName === 'figure');
+    assert.equal(figures.length, count);
+    const titles = new Set();
+
+    for (const [index, figure] of figures.entries()) {
+      const parts = [...elements(figure)];
+      const [title] = parts.find((tag) => tag.tagName === 'h3').childNodes;
+      titles.add(title.value);
+      assert.equal(attribute(parts.find((tag) => tag.tagName === 'a'), 'href'), `${source}/photo/${index + 1}`);
+      assert.ok(parts.find((tag) => tag.tagName === 'p').childNodes[0].value.trim());
+      const image = parts.find((tag) => tag.tagName === 'img');
+      assert.equal(attribute(image, 'loading'), 'lazy');
+      assert.ok(attribute(image, 'alt'));
+      assert.ok(Number(attribute(image, 'width')) > 0 && Number(attribute(image, 'height')) > 0);
+      for (const candidate of attribute(image, 'srcset').split(',')) {
+        const [url] = candidate.trim().split(' ');
+        assert.ok(readFileSync(join(dist, url)).length > 0);
+      }
+    }
+    assert.equal(titles.size, count);
+  });
+}

@@ -38,6 +38,26 @@ const next = SAVES[(i + 1) % SAVES.length];
           {s.demoFirst !== false && s.demo === 'animtips' && <AnimTipsDemo />}
           {s.demoFirst !== false && s.demo === 'palette' && <PaletteTable />}
           {s.html && <Fragment set:html={s.html} />}
+          {s.evidence?.map(({ title, lesson, credit, source, image }) => (
+            <figure class="save-evidence">
+              <figcaption>
+                <h3>{title}</h3>
+                <p>{lesson}</p>
+                <a class="ul hitlink" href={source}>{credit} ↗</a>
+              </figcaption>
+              <img
+                class="heroimg"
+                src={image.src}
+                srcset={image.srcset}
+                sizes={image.srcset ? '(max-width: 767px) calc(100vw - 40px), 720px' : undefined}
+                width={image.width}
+                height={image.height}
+                alt={image.alt}
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+          ))}
           {s.demoFirst === false && s.demo === 'ledger' && <LedgerDemo client:load />}
           {s.demoFirst === false && s.demo === 'darkdemo' && <LinearDarkDemo client:load />}
         </section>

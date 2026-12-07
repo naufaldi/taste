@@ -318,6 +318,12 @@ html:active-view-transition-type(back)::view-transition-new(site-content) { --pa
 .lead, .sec4 > p { max-width: 32em; }
 .box { background: var(--card-bg); border-radius: 0; overflow: hidden; box-shadow: var(--raised); }
 .heroimg { width: 100%; border-radius: 0; box-shadow: var(--raised); display: block; }
+.save-evidence { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
+.save-evidence figcaption { margin-bottom: 12px; max-width: 32em; }
+.save-evidence h3 { font: var(--weight-strong) var(--type-title) var(--font-body); }
+.save-evidence p { margin: 4px 0; }
+.save-evidence a { color: var(--mute2); font: var(--type-caption) var(--font-body); }
+.save-evidence img { height: auto; }
 /* Claims are reading content, not cards: hairline rows like .take, provenance as a quiet caption. */
 .great { list-style: none; }
 .sec4 > :not(h2) + .great { margin-top: 24px; }

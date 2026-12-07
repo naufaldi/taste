@@ -77,3 +77,5 @@ Section (20px) is a Taste role Fluid does not have. Inside a Fluid component use
 ## Quoted artifacts
 
 Reproduce the studied interface inside the artifact, even when it uses other colors or corners. Use Taste roles on the controls and frame around it. The Linear dark demo (`LinearDarkDemo.tsx`) is the one place Fluid components wear another palette: it rewrites the Fluid tokens on a `.linear-dark` wrapper, so only that frame turns dark. Its low-contrast body text appears only behind the switch that demonstrates the failure; the explanation around it stays in Taste's palette. Use `object-fit: contain` on index thumbnails so the archive's uniform cover does not crop the work being studied.
+
+**2026-12-07 · Long studies keep evidence in the article.** Each screenshot has its own lesson and source credit above it. A reader can scan those captions in sequence or use the existing contents rail to jump to the senior review and exercise. Figures stay static and load lazily rather than hiding evidence behind a carousel; their dimensions reserve the page space as they load.

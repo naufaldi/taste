@@ -1,14 +1,31 @@
+import { SAVE_STUDIES } from './save-studies';
+
 export type SaveType = 'component' | 'blog' | 'website' | 'color' | 'source';
+
+export interface SaveEvidence {
+  title: string;
+  lesson: string;
+  credit: string;
+  source: string;
+  image: {
+    src: string;
+    width: number;
+    height: number;
+    alt: string;
+    srcset?: string;
+  };
+}
 
 interface Section {
   key: string;
   title: string;
   html?: string;
+  evidence?: SaveEvidence[];
   demo?: 'ledger' | 'animtips' | 'darkdemo' | 'palette';
   demoFirst?: boolean;
 }
 
-interface Save {
+export interface Save {
   slug: string;
   type: SaveType;
   sub: string;
@@ -74,6 +91,7 @@ const srcSections = (topic: string): Section[] => [
 ];
 
 export const SAVES: Save[] = [
+  ...SAVE_STUDIES,
   {
     slug: 'component/agent-ledger',
     type: 'component',
