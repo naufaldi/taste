@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
-import { AppWindow, Archive, BookOpen, Focus, Grid2X2, Info, Layers2, LayoutTemplate, LibraryBig, MousePointer2, Palette, Type } from 'lucide-react';
+import { AppWindow, Archive, BookOpen, Focus, Grid2X2, Info, Layers2, LayoutTemplate, LibraryBig, MousePointer2, Palette, SquareTerminal, Type } from 'lucide-react';
 import { FluidProvider } from '@/lib/fluid-provider';
 import { exitFallbackMs, spring } from '@/lib/springs';
 import { TooltipGroup } from '@/components/ui/tooltip';
@@ -27,6 +27,7 @@ import { setArchiveFilter, useArchiveFilter } from '@/components/archive/archive
 const NAV = [
   ['Index', '/', Grid2X2],
   ['Topics', '/topics/', LibraryBig],
+  ['Skills', '/skills/', SquareTerminal],
   ['Notes', '/notes/', BookOpen],
   ['About', '/about/', Info],
 ] as const;

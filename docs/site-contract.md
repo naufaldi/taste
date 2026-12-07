@@ -9,7 +9,7 @@ Designers, engineers and future agents who want to inspect well-made interface d
 ## How the shared frame applies
 
 - Mark: `taste / naufaldi` next to the archive glyph.
-- Navigation: Index, Topics, Notes, About. The sidebar also carries the domain and the external link to the source notes.
+- Navigation: Index, Topics, Skills, Notes, About. The sidebar also carries the domain and the external link to the source notes.
 - The index is a searchable archive, not a landing page. Its sidebar holds the search and topic filters; the main pane holds the introduction and saves.
 - Page titles: `<Page> · taste` in the document head.
 
@@ -22,6 +22,7 @@ Ink blue is used sparingly for the emphasized word in the hero, selected navigat
 - English-first, short factual writing.
 - Save cards and detail pages may reproduce colors, motion and small fragments from the referenced artifact as quoted examples. Those demo colors are content, not site UI tokens.
 - Images are local thumbs or recreated demos; no stock imagery.
+- Skills (`/skills/`, data in `src/data/skills.ts`) lists other people's agent skills. Summaries, commands and prompts are the authors' own words, each page links to the skill's source, and fields stay empty where the author publishes nothing.
 - Internal links use normal archive navigation. External source links use `↗`.
 
 ## Production surface

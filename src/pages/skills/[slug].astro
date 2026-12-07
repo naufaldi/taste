@@ -1,0 +1,43 @@
+---
+import Base from '../../layouts/Base.astro';
+import SkillArticle, { SkillLinks, sectionsOf } from '../../components/skills/SkillArticle';
+import { PACK, SKILLS, nameOf } from '../../data/skills';
+
+export function getStaticPaths() {
+  return SKILLS.map((skill) => ({ params: { slug: skill.slug }, props: { skill } }));
+}
+const { skill } = Astro.props;
+const pack = PACK[skill.pack];
+---
+<Base title={nameOf(skill)} active="Skills" desc={skill.summary}>
+  <div class="page4">
+    <article>
+      <div class="dhead">
+        <span class="type-label">{pack.name} · {pack.author}</span>
+        <h1>{nameOf(skill)}</h1>
+        <p>{skill.summary}</p>
+        <SkillLinks skill={skill} />
+      </div>
+      <SkillArticle client:load skill={skill} />
+    </article>
+    <nav class="toc" aria-labelledby="toc-title">
+      <p class="toc-title" id="toc-title">On this page</p>
+      {sectionsOf(skill).map(([id, title], j) => <a href={`#sec-${id}`} class={j ? '' : 'on'}>{title}</a>)}
+    </nav>
+  </div>
+  <script>
+    const toc = [...document.querySelectorAll('.toc a[href^="#sec-"]')];
+    const secs = [...document.querySelectorAll('.sec4')];
+    const spy = () => {
+      let cur = 0;
+      secs.forEach((s, j) => {
+        if (s.getBoundingClientRect().top < 140) cur = j;
+      });
+      // Short last sections never reach the line; at the page bottom the last one is the one being read.
+      if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2) cur = secs.length - 1;
+      toc.forEach((a, j) => a.classList.toggle('on', j === cur));
+    };
+    addEventListener('scroll', spy, { passive: true });
+    spy();
+  </script>
+</Base>

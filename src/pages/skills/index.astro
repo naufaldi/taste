@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import SkillIndex from '../../components/skills/SkillIndex';
+---
+<Base title="Skills" active="Skills" desc="Agent skills for better interfaces from four packs: aiforui.dev, ibelick.com, jakub.kr and transitions.dev, each with its install command, prompts and source.">
+  <div class="skills-wide">
+    <div class="hero">
+      <h1>Skills</h1>
+      <p class="lede">Agent skills for better interfaces, from four packs. Copy a command into your terminal, or paste it to your coding agent and it runs it for you.</p>
+    </div>
+    <SkillIndex client:load />
+  </div>
+</Base>

@@ -8,6 +8,7 @@ Topic pages connect lessons to the examples they came from. Individual saves exp
 
 - [Save archive](https://taste.naufaldi.com/): Browse all interface examples and reference sites.
 - [Topics](https://taste.naufaldi.com/topics/): Browse lessons and supporting examples by interface topic.
+- [Skills](https://taste.naufaldi.com/skills/): Agent skills for better interfaces from four packs, with install commands, prompts and source links.
 - [About](https://taste.naufaldi.com/about/): Why Naufaldi keeps this notebook.
 
 ## Examples
