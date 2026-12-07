@@ -216,7 +216,7 @@ html:active-view-transition-type(back)::view-transition-new(site-content) { --pa
 /* House floor: every control is at least 44px on touch screens. Fluid's
    36px controls and 32px rows keep their density under a fine pointer. */
 @media (pointer: coarse) {
-  :where(.group.isolate.inline-flex, [data-sidebar="menu-button"], [data-sidebar="input"], [data-sidebar="group-label"], [data-slot="breadcrumb-link"], [role="tab"], [data-slot="input"]) { min-height: 44px; }
+  :where(.group.isolate.inline-flex, [data-sidebar="menu-button"], [data-slot="breadcrumb-link"], [role="tab"], [data-slot="input"]) { min-height: 44px; }
   :where(.group.isolate.inline-flex) { min-width: 44px; }
   .ld-switch-row { min-height: 44px; }
 }
@@ -231,9 +231,12 @@ html:active-view-transition-type(back)::view-transition-new(site-content) { --pa
 
 /* index archive: Fluid CardGroup + Card, Dialog (SaveArchive.tsx) */
 .archive-heading p { font: 0.875rem var(--font-mono); color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
-.save-archive { margin-top: 48px; }
+/* At least a viewport tall, so a short result can't pull the scroll position, and the tabs just pressed, out from under the pointer. */
+.save-archive { margin-top: 48px; min-height: 100dvh; }
 .archive-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--color-line); }
 .archive-heading h2, .archive-empty h3 { font: var(--weight-strong) var(--type-section) var(--font-body); }
+.archive-tools { display: grid; gap: 12px; margin-top: 16px; }
+.archive-tools form { max-width: 360px; }
 .save-grid-frame { position: relative; margin-top: 16px; }
 /* Search results that animate (use-flip-list.ts): leaving copies sit absolute in the frame, under the items. */
 .flip-frame { position: relative; }

@@ -10,7 +10,7 @@ Designers, engineers and future agents who want to inspect well-made interface d
 
 - Mark: `taste / naufaldi` next to the archive glyph.
 - Navigation: Index, Topics, Skills, Notes, About. The sidebar also carries the domain and the external link to the source notes.
-- The index is a searchable archive, not a landing page. Its sidebar holds the search and topic filters; the main pane holds the introduction and saves.
+- The index is a searchable archive, not a landing page. The main pane holds the introduction, then the search and topic filter above the saves. The sidebar is navigation only and the same on every page.
 - Page titles: `<Page> · taste` in the document head.
 
 ## Accent on this site

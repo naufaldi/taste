@@ -1,12 +1,13 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, Eye } from 'lucide-react';
 import { FluidProvider } from '@/lib/fluid-provider';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardFooter, CardGroup, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { Tabs, TabsItem, TabsPanel } from '@/components/ui/tabs';
+import { SearchInput } from '@/components/SearchInput';
 import { thumbSizeFor } from '@/data/thumbs';
 import { useFlipList } from '@/lib/use-flip-list';
-import { onArchiveWillChange, setArchiveFilter, useArchiveFilter } from './archive-store';
 
 interface ArchiveCard {
   slug: string;
@@ -19,9 +20,16 @@ interface ArchiveCard {
   palette?: boolean;
 }
 
+interface TopicFilter {
+  id: string;
+  label: string;
+  count: number;
+}
+
 interface SaveArchiveProps {
   saves: ArchiveCard[];
-  topicLabels: Record<string, string>;
+  /** "all" first, then each topic with its number of saves. */
+  topics: TopicFilter[];
   paletteTokens: [string, string, number][];
 }
 
@@ -57,14 +65,21 @@ function useColumns() {
   return { ref, columns };
 }
 
-export default function SaveArchive({ saves, topicLabels, paletteTokens }: SaveArchiveProps) {
-  const { query, topic } = useArchiveFilter();
+export default function SaveArchive({ saves, topics, paletteTokens }: SaveArchiveProps) {
+  const [filter, setFilter] = useState({ query: '', topic: 'all' });
+  const { query, topic } = filter;
+  const filterId = useId();
   const [preview, setPreview] = useState<{ save: ArchiveCard; open: boolean } | null>(null);
   const openerRef = useRef<HTMLButtonElement | null>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const { ref, columns } = useColumns();
   const capture = useFlipList(ref);
-  useEffect(() => onArchiveWillChange(capture), [capture]);
+  // Measure the cards right before the filter changes, so they move to their new places.
+  const setArchiveFilter = (next: Partial<{ query: string; topic: string }>) => {
+    capture();
+    setFilter((current) => ({ ...current, ...next }));
+  };
+  const topicIndex = topics.findIndex((item) => item.id === topic);
 
   const needle = query.trim().toLowerCase();
   const visible = saves.filter((save) =>
@@ -73,7 +88,7 @@ export default function SaveArchive({ saves, topicLabels, paletteTokens }: SaveA
 
   // A filter restored by the back/forward cache must match the empty search field.
   useEffect(() => {
-    const reset = (event: PageTransitionEvent) => { if (event.persisted) setArchiveFilter({ query: '', topic: 'all' }); };
+    const reset = (event: PageTransitionEvent) => { if (event.persisted) setFilter({ query: '', topic: 'all' }); };
     addEventListener('pageshow', reset);
     return () => removeEventListener('pageshow', reset);
   }, []);
@@ -82,10 +97,27 @@ export default function SaveArchive({ saves, topicLabels, paletteTokens }: SaveA
     <FluidProvider>
       <section className="save-archive" aria-labelledby="archive-heading">
         <header className="archive-heading">
-          <h2 id="archive-heading" tabIndex={-1}>{topic === 'all' ? 'All saves' : topicLabels[topic]}</h2>
+          <h2 id="archive-heading">{topics[topicIndex].label}</h2>
           <p role="status">{visible.length} {visible.length === 1 ? 'save' : 'saves'}</p>
         </header>
-        <div ref={ref} className="save-grid-frame">
+        <div className="archive-tools">
+          <form role="search" autoComplete="off" onSubmit={(event) => event.preventDefault()}>
+            <SearchInput
+              enterKeyHint="search"
+              placeholder="Search saves"
+              aria-label="Search saves"
+              value={query}
+              onValueChange={(next) => setArchiveFilter({ query: next })}
+            />
+          </form>
+          <Tabs aria-label="Filter by topic" idPrefix={filterId} selectedIndex={topicIndex}
+            onSelect={(index) => setArchiveFilter({ topic: topics[index].id })}>
+            {topics.map((item, index) => (
+              <TabsItem key={item.id} index={index} label={`${item.id === 'all' ? 'All' : item.label} ${item.count}`} />
+            ))}
+          </Tabs>
+        </div>
+        <TabsPanel ref={ref} index={topicIndex} selectedIndex={topicIndex} idPrefix={filterId} className="save-grid-frame">
           {visible.length > 0 && (
             <CardGroup columns={columns} separated border="outlined" className="save-grid">
               {visible.map((save) => (
@@ -122,7 +154,7 @@ export default function SaveArchive({ saves, topicLabels, paletteTokens }: SaveA
               <Button variant="tertiary" onClick={() => setArchiveFilter({ query: '', topic: 'all' })}>Reset filters</Button>
             </div>
           )}
-        </div>
+        </TabsPanel>
       </section>
 
       {preview && (

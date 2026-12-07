@@ -1,14 +1,13 @@
 ---
-import SiteShell, { type TopicFilter } from '../components/shell/SiteShell';
+import SiteShell from '../components/shell/SiteShell';
 import '../styles/global.css';
 interface Props {
   title: string;
   desc: string;
   active?: string;
   article?: { source?: string };
-  topics?: TopicFilter[];
 }
-const { title, desc, active = '', article, topics } = Astro.props;
+const { title, desc, active = '', article } = Astro.props;
 const path = Astro.url.pathname.replace(/\/?$/, '/');
 const canonical = new URL(path, Astro.site).href;
 const pageTitle = `${title} · taste`;
@@ -98,9 +97,9 @@ const structuredData = article ? {
           .site-shell > [data-slot="sidebar"] { display: block !important; opacity: 1 !important; width: auto !important; height: auto !important; position: static !important; }
           .site-shell > [data-slot="sidebar"] > *, .site-shell > [data-slot="sidebar"] > * > * { position: static !important; transform: none !important; width: auto !important; height: auto !important; }
         }
-        [data-sidebar="trigger"], [data-sidebar="group"]:has(> form[role="search"]), [data-sidebar="group"]:has([aria-pressed]), [data-slot="card-footer"] { display: none !important; }
+        [data-sidebar="trigger"], .archive-tools, [data-slot="card-footer"] { display: none !important; }
       </style>
     </noscript>
-    <SiteShell client:load path={path} active={active} title={title} topics={topics}><slot /></SiteShell>
+    <SiteShell client:load path={path} active={active} title={title}><slot /></SiteShell>
   </body>
 </html>

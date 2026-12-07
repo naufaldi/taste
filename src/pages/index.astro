@@ -17,12 +17,11 @@ const saves = SAVES.map((save) => ({
   thumb: save.thumb,
   palette: save.palette,
 }));
-const topicLabels = Object.fromEntries(topics.map(({ id, label }) => [id, label]));
 ---
-<Base title="Interface design notebook" active="Index" topics={topics} desc="Naufaldi’s public notebook of interface design examples, with notes on how they work, their color and motion, and what to reuse.">
+<Base title="Interface design notebook" active="Index" desc="Naufaldi’s public notebook of interface design examples, with notes on how they work, their color and motion, and what to reuse.">
   <div class="hero">
     <h1>Well-made things, and <em>why</em> they’re great.</h1>
     <p class="lede">I train my eye here. Each save is taken apart: how it works, the color, the motion, what I’d steal.</p>
   </div>
-  <SaveArchive client:load saves={saves} topicLabels={topicLabels} paletteTokens={LINEAR_TOKENS} />
+  <SaveArchive client:load saves={saves} topics={topics} paletteTokens={LINEAR_TOKENS} />
 </Base>
