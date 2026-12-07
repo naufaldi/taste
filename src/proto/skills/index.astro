@@ -1,0 +1,9 @@
+---
+// Throwaway review route for the Skills section. Injected by astro.config.mjs only under `astro dev`.
+import Base from '../../layouts/Base.astro';
+import SkillsProto from './SkillsProto';
+import './proto.css';
+---
+<Base title="Skills · prototype" active="Skills" desc="Prototype of the Skills section.">
+  <SkillsProto client:only="react" />
+</Base>
