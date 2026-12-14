@@ -1,5 +1,6 @@
 // The Skills section (/skills/). Read on 2026-12-07 from the four packs shared in
 // https://www.threads.com/@faizintifada/post/DgkMouxktGG and each skill's own page.
+// Craftwork came from https://craftwork.design/skill and its docs at https://craftwork.design/skill/docs.
 // Summaries, commands and prompts are the authors' words; optional fields appear only where the author publishes them.
 
 export type PackId = 'aiforui' | 'ibelick' | 'jakub' | 'transitions' | 'craftwork';
@@ -258,9 +259,19 @@ export const SKILLS: Skill[] = [
     summary: 'Real fonts, icons, components and references instead of defaults.',
     source: 'https://craftwork.design/skill',
     install: 'npx -y @craftwork-design/wizard@latest add --all',
-    installNote: 'Adds the free skill to every supported agent on this computer. No account required. Asset sourcing uses the Craftwork MCP server, and paid downloads require Pro.',
-    prompts: ['Make a landing page for my coffee brand with Craftwork fonts and icons'],
-    when: 'Connect the Craftwork MCP server before trying this prompt with Craftwork assets.',
+    installNote: 'The wizard finds Claude Code, Codex, Cursor and other agents on your machine and adds the skill to each of them. It needs Node.js. Searching is free. Paid resources download with a Pro plan.',
+    prompts: [
+      'Build a pricing page for a budgeting app. Keep it calm and friendly.',
+      'Restyle our onboarding. It looks generic. Keep our tokens and fonts.',
+      'Add an empty state to the projects list with an illustration in our style.',
+      'Make a dark landing for a CLI tool, with an animated terminal and one accent.',
+    ],
+    when: 'Describe the page the way you would brief a designer. The agent answers with a one-line design read before it writes code. If the read is off, correct it in one sentence.',
+    does: [
+      'Taste. The agent reads the brief, names a direction, sets how bold, animated and dense the page should be, and avoids the defaults that make AI-built pages look alike.',
+      'Resources. Through the Craftwork MCP server it studies real websites first, then picks layouts, components, fonts and icons from one style. Illustrations only when a page needs one.',
+      'Keeps the agent proactive by remembering the user’s project with consent and offering seasonal pages ahead of local holidays.',
+    ],
   },
 ];
 
