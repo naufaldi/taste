@@ -366,12 +366,13 @@ export const SAVE_STUDIES: Save[] = [
     sub: 'Source · affectUI · React',
     title: 'affectUI',
     source: 'https://www.affectui.com/',
+    thumb: '/thumbs/affectui.webp',
     why: 'Choose a different view for background work, tool output, and changes you can undo.',
     topics: ['components', 'micro'],
     sections: [
       {
         key: 'what', title: 'What it’s for',
-        html: `<p class="lead">A React component registry with examples for agent tasks, tool calls, approvals, and undo.</p>`,
+        html: `<p class="lead">A React component registry with examples for agent tasks, tool calls, approvals, and undo. Every preview and doc is open; 75 items are free and open source, and a one-time Pro license ($249 for one person) unlocks the rest. Tool Call Card is free under MIT; Agent Inbox is Pro.</p>`,
       },
       {
         key: 'when', title: 'When I use it',
@@ -380,14 +381,16 @@ export const SAVE_STUDIES: Save[] = [
       {
         key: 'finds', title: 'Best finds',
         html: `<ul>
-          <li><a class="ul" href="https://www.affectui.com/components/agent-inbox">Agent Inbox ↗</a> keeps waiting, failed, and completed tasks in one place, with details behind each row.</li>
+          <li>Every component page states when to use it, when not to, its keyboard behavior, and its accessibility notes. Read those before the demo; they say where each pattern stops working.</li>
+          <li><a class="ul" href="https://www.affectui.com/components/agent-inbox">Agent Inbox ↗</a> (Pro) keeps waiting, failed, and completed tasks in one place, with details behind each row.</li>
+          <li><a class="ul" href="https://www.affectui.com/components/approval-card">Approval Card ↗</a> leads with a risk badge and a preview of the action before Approve and Deny.</li>
           <li><a class="ul" href="https://www.affectui.com/components/tool-call-card">Tool Call Card ↗</a> leads with a summary and keeps arguments and results behind a disclosure.</li>
           <li><a class="ul" href="/component/agent-ledger/">Agent Ledger</a> is the existing Taste study on previewing the consequences of undo.</li>
         </ul>`,
       },
       {
         key: 'review', title: 'Senior review',
-        html: `<p><b>Give the decision more space than the trace.</b> The inbox lets people scan for work that needs them without parsing a stream of calls. Its demo state does not establish what a real approval changes. Show the exact action and consequence before Approve. Use a disclosure for tool payloads and decide what to redact before you make them copyable.</p>`,
+        html: `<p><b>Give the decision more space than the trace.</b> The inbox lets people scan for work that needs them without parsing a stream of calls. An expanded row shows the agent’s last steps above Approve, not what approving will change, and affectUI’s own docs point single approvals to Approval Card instead. When approving does something hard to undo, use the card’s shape: risk and preview first, then the buttons. Tool Call Card copies arguments and results in one click, so decide what to redact before you show payloads to people outside the team.</p>`,
       },
       {
         key: 'try', title: 'Try it in your work',
@@ -398,15 +401,16 @@ export const SAVE_STUDIES: Save[] = [
   {
     slug: 'source/motion-examples',
     type: 'source',
-    sub: 'Source · Motion · Animation examples',
+    sub: 'Source · Matt Perry · Motion',
     title: 'Motion examples',
     source: 'https://motion.dev/examples',
+    thumb: '/thumbs/motion-examples.webp',
     why: 'Follow the selected tab or moved item through a layout change.',
     topics: ['motion', 'micro'],
     sections: [
       {
         key: 'what', title: 'What it’s for',
-        html: `<p class="lead">Motion’s example catalog groups runnable interface patterns by framework and interaction. Some examples require Motion+.</p>`,
+        html: `<p class="lead">Matt Perry’s Motion catalog lists 555 runnable patterns for React, JavaScript, and Vue, grouped by interaction. Most are Motion+ examples, a one-time purchase; free pages such as Tab select show their full source.</p>`,
       },
       {
         key: 'when', title: 'When I use it',
@@ -415,13 +419,13 @@ export const SAVE_STUDIES: Save[] = [
       {
         key: 'finds', title: 'Best finds',
         html: `<ul>
-          <li><a class="ul" href="https://motion.dev/examples/js-tab-select">Tab select ↗</a> uses one layout identity for the indicator as selection moves between buttons.</li>
-          <li><a class="ul" href="https://motion.dev/examples/react-reorder-items">Reorder ↗</a> shows how nearby rows make room as an item moves in a single list.</li>
+          <li><a class="ul" href="https://motion.dev/examples/js-tab-select">Tab select ↗</a> uses one layout identity for the indicator as selection moves between buttons, over 0.3s with a cubic-bezier(0.4, 0, 0.2, 1) ease.</li>
+          <li><a class="ul" href="https://motion.dev/examples/react-reorder-grid">Multidimensional reorder ↗</a> lets you drag photo tiles around a four-column grid while the others spring out of the way; the dragged tile grows, tilts, and casts a shadow.</li>
         </ul>`,
       },
       {
         key: 'review', title: 'Senior review',
-        html: `<p><b>Keep the state readable without the movement.</b> A shared indicator tracks a jump across several tabs. The sample styles selection visually; your tabs also need a programmatic selected state and keyboard navigation. The drag example explains where a row landed, but an accessible move action needs a way to change the order without dragging.</p>`,
+        html: `<p><b>Keep the state readable without the movement.</b> A shared indicator tracks a jump across several tabs. The sample marks selection with a class only; your tabs also need a programmatic selected state and arrow-key navigation. The grid’s lifted tile makes it obvious what you are holding and where it will land, but dragging is the only way to move one, and the tiles can’t take focus. Give keyboard and screen-reader users a move action that does the same reorder.</p>`,
       },
       {
         key: 'try', title: 'Try it in your work',
@@ -435,6 +439,7 @@ export const SAVE_STUDIES: Save[] = [
     sub: 'Source · Julian Garnier · JavaScript',
     title: 'Anime.js',
     source: 'https://animejs.com/',
+    thumb: '/thumbs/anime-js.webp',
     why: 'Change the timing of a sequence without editing a chain of delays.',
     topics: ['motion', 'layout'],
     sections: [
@@ -468,13 +473,14 @@ export const SAVE_STUDIES: Save[] = [
     type: 'source',
     sub: 'Source · Konva · Canvas',
     title: 'Konva demos',
-    source: 'https://konvajs.org/docs/sandbox/',
+    source: 'https://konvajs.org/docs/sandbox.html',
+    thumb: '/thumbs/konva-demos.webp',
     why: 'Show where an object will align while the person is still dragging it.',
     topics: ['layout', 'micro'],
     sections: [
       {
         key: 'what', title: 'What it’s for',
-        html: `<p class="lead">Runnable canvas examples for editors and diagrams, with code alongside the preview.</p>`,
+        html: `<p class="lead">Runnable canvas examples for editors and diagrams from Konva, the canvas library Anton Lavrenov maintains, with code alongside the preview.</p>`,
       },
       {
         key: 'when', title: 'When I use it',
@@ -483,8 +489,8 @@ export const SAVE_STUDIES: Save[] = [
       {
         key: 'finds', title: 'Best finds',
         html: `<ul>
-          <li><a class="ul" href="https://konvajs.org/docs/sandbox/Objects_Snapping.html">Snapping and alignment guides ↗</a> shows guides when a shape snaps to a nearby edge or center.</li>
-          <li><a class="ul" href="https://konvajs.org/docs/sandbox/Limited_Drag_And_Resize.html">Limited drag and resize ↗</a> constrains a shape to the visible stage, including when rotated.</li>
+          <li><a class="ul" href="https://konvajs.org/docs/sandbox/Objects_Snapping.html">Snapping and alignment guides ↗</a> shows guides when a shape snaps to the stage or another shape. Every edge and center of every shape is a target, and a shape snaps once it is closer than 5px.</li>
+          <li><a class="ul" href="https://konvajs.org/docs/sandbox/Limited_Drag_And_Resize.html">Limited drag and resize ↗</a> keeps a two-shape selection inside the visible stage while you drag, resize, or rotate it.</li>
         </ul>`,
       },
       {

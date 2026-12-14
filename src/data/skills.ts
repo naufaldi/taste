@@ -284,6 +284,16 @@ export const SKILLS: Skill[] = [
     ],
   },
   {
+    slug: 'remotion-markup', pack: 'remotion', title: 'Remotion Markup',
+    summary: 'Best practices for writing Remotion React markup.',
+    source: 'https://github.com/remotion-dev/skills/blob/main/skills/remotion-markup/SKILL.md',
+    install: 'npx skills add https://github.com/remotion-dev/skills --skill remotion-markup',
+    invoke: '/remotion-markup',
+    prompts: ['/remotion-markup Create an animated title card using Inter.'],
+    when: 'Use this for knowledge about compositions, animations, layout, typography, media elements, effects, audio, fonts, timing.',
+    pairs: ['remotion-best-practices'],
+  },
+  {
     slug: 'remotion-best-practices', pack: 'remotion', title: 'Remotion Best Practices',
     summary: 'Router for all Remotion skills',
     source: 'https://github.com/remotion-dev/skills/blob/main/skills/remotion-best-practices/SKILL.md',
@@ -291,6 +301,7 @@ export const SKILLS: Skill[] = [
     invoke: '/remotion-best-practices',
     does: ['This skill encompasses all other skills.'],
     when: 'Use it if you are not sure which specific skill to use.',
+    pairs: ['remotion-markup'],
   },
 ];
 
