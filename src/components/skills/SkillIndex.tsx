@@ -54,7 +54,7 @@ export default function SkillIndex() {
           return (
             <section key={pack.id} data-flip-key={`pack-${pack.id}`} className="skill-pack" aria-labelledby={`pack-${pack.id}`}>
               <h2 id={`pack-${pack.id}`}>{pack.name} <span className="mute">by {pack.author}</span></h2>
-              <CodeBlock code={pack.install} title="Install the whole pack" language="bash" />
+              {pack.install && <CodeBlock code={pack.install} title="Install the whole pack" language="bash" />}
               <ul className="skill-rows">
                 {rows.map((s) => (
                   <li key={s.slug} data-flip-key={s.slug}>

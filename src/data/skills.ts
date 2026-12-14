@@ -2,15 +2,15 @@
 // https://www.threads.com/@faizintifada/post/DgkMouxktGG and each skill's own page.
 // Summaries, commands and prompts are the authors' words; optional fields appear only where the author publishes them.
 
-export type PackId = 'aiforui' | 'ibelick' | 'jakub' | 'transitions';
+export type PackId = 'aiforui' | 'ibelick' | 'jakub' | 'transitions' | 'craftwork';
 
 export interface Pack {
   id: PackId;
   name: string;
   author: string;
   site: string;
-  repo: string;
-  install: string;
+  repo?: string;
+  install?: string;
   blurb: string;
 }
 
@@ -23,6 +23,7 @@ export interface Skill {
   /** Present only where the author publishes it. */
   title?: string;
   invoke?: string;
+  installNote?: string;
   does?: string[];
   when?: string;
   prompts?: string[];
@@ -66,6 +67,13 @@ export const PACKS: Pack[] = [
     repo: 'https://github.com/Jakubantalik/transitions.dev',
     install: 'npx skills add Jakubantalik/transitions.dev',
     blurb: 'Teaches your coding agent product motion: every transition from the library, and the commands to apply and refine them.',
+  },
+  {
+    id: 'craftwork',
+    name: 'Craftwork Design',
+    author: 'Craftwork',
+    site: 'https://craftwork.design/skill',
+    blurb: 'Real fonts, icons, components and references instead of defaults.',
   },
 ];
 
@@ -244,6 +252,15 @@ export const SKILLS: Skill[] = [
     install: 'npx skills add Jakubantalik/transitions.dev -s transitions-polish',
     invoke: 'transitions polish',
     pairs: ['transitions-dev'],
+  },
+  {
+    slug: 'craftwork-design', pack: 'craftwork', title: 'Craftwork Design',
+    summary: 'Real fonts, icons, components and references instead of defaults.',
+    source: 'https://craftwork.design/skill',
+    install: 'npx -y @craftwork-design/wizard@latest add --all',
+    installNote: 'Adds the free skill to every supported agent on this computer. No account required. Asset sourcing uses the Craftwork MCP server, and paid downloads require Pro.',
+    prompts: ['Make a landing page for my coffee brand with Craftwork fonts and icons'],
+    when: 'Connect the Craftwork MCP server before trying this prompt with Craftwork assets.',
   },
 ];
 

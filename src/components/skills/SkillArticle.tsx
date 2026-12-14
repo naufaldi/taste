@@ -23,7 +23,7 @@ export function SkillLinks({ skill }: { skill: Skill }) {
       <Button asChild variant="secondary" trailingIcon={ArrowUpRight}>
         <a href={skill.source} target="_blank" rel="noopener">Open on {new URL(skill.source).host.replace(/^www\./, '')}</a>
       </Button>
-      {!skill.source.startsWith(pack.repo) && (
+      {pack.repo && !skill.source.startsWith(pack.repo) && (
         <Button asChild variant="tertiary" trailingIcon={ArrowUpRight}>
           <a href={pack.repo} target="_blank" rel="noopener">GitHub</a>
         </Button>
@@ -39,10 +39,10 @@ export default function SkillArticle({ skill }: { skill: Skill }) {
     <FluidProvider>
       <section className="sec4" id="sec-install">
         <h2>Installation</h2>
-        <p>Run it at your project’s root, or paste it to your coding agent and it runs it for you.</p>
+        <p>{skill.installNote ?? 'Run it at your project’s root, or paste it to your coding agent and it runs it for you.'}</p>
         <div className="skill-blocks">
-          <CodeBlock code={skill.install} title="This skill" language="bash" />
-          {skill.install !== pack.install && <CodeBlock code={pack.install} title={`The whole ${pack.name} pack`} language="bash" />}
+          <CodeBlock code={skill.install} title="This skill" language="bash" wrap />
+          {pack.install && skill.install !== pack.install && <CodeBlock code={pack.install} title={`The whole ${pack.name} pack`} language="bash" />}
         </div>
         {skill.invoke && !skill.commands && <p className="skill-note">Then invoke it with <code>{skill.invoke}</code>.</p>}
       </section>
