@@ -360,4 +360,141 @@ export const SAVE_STUDIES: Save[] = [
       },
     ],
   },
+  {
+    slug: 'source/affectui',
+    type: 'source',
+    sub: 'Source · affectUI · React',
+    title: 'affectUI',
+    source: 'https://www.affectui.com/',
+    why: 'Choose a different view for background work, tool output, and changes you can undo.',
+    topics: ['components', 'micro'],
+    sections: [
+      {
+        key: 'what', title: 'What it’s for',
+        html: `<p class="lead">A React component registry with examples for agent tasks, tool calls, approvals, and undo.</p>`,
+      },
+      {
+        key: 'when', title: 'When I use it',
+        html: `<p>Open it when people need to follow work that continues outside the chat. Skip the workflow views when the person only needs a short answer and a source.</p>`,
+      },
+      {
+        key: 'finds', title: 'Best finds',
+        html: `<ul>
+          <li><a class="ul" href="https://www.affectui.com/components/agent-inbox">Agent Inbox ↗</a> keeps waiting, failed, and completed tasks in one place, with details behind each row.</li>
+          <li><a class="ul" href="https://www.affectui.com/components/tool-call-card">Tool Call Card ↗</a> leads with a summary and keeps arguments and results behind a disclosure.</li>
+          <li><a class="ul" href="/component/agent-ledger/">Agent Ledger</a> is the existing Taste study on previewing the consequences of undo.</li>
+        </ul>`,
+      },
+      {
+        key: 'review', title: 'Senior review',
+        html: `<p><b>Give the decision more space than the trace.</b> The inbox lets people scan for work that needs them without parsing a stream of calls. Its demo state does not establish what a real approval changes. Show the exact action and consequence before Approve. Use a disclosure for tool payloads and decide what to redact before you make them copyable.</p>`,
+      },
+      {
+        key: 'try', title: 'Try it in your work',
+        html: `<p>Find one view for a real waiting task. Open the original example and see what stays visible before expansion. Adapt it with one rejected action and one failed action; check that a keyboard user can find the consequence and the next step in both states.</p>`,
+      },
+    ],
+  },
+  {
+    slug: 'source/motion-examples',
+    type: 'source',
+    sub: 'Source · Motion · Animation examples',
+    title: 'Motion examples',
+    source: 'https://motion.dev/examples',
+    why: 'Follow the selected tab or moved item through a layout change.',
+    topics: ['motion', 'micro'],
+    sections: [
+      {
+        key: 'what', title: 'What it’s for',
+        html: `<p class="lead">Motion’s example catalog groups runnable interface patterns by framework and interaction. Some examples require Motion+.</p>`,
+      },
+      {
+        key: 'when', title: 'When I use it',
+        html: `<p>Look here when movement should show where a selection or an item went. For a simple pressed state, try the existing CSS transition before adding a runtime.</p>`,
+      },
+      {
+        key: 'finds', title: 'Best finds',
+        html: `<ul>
+          <li><a class="ul" href="https://motion.dev/examples/js-tab-select">Tab select ↗</a> uses one layout identity for the indicator as selection moves between buttons.</li>
+          <li><a class="ul" href="https://motion.dev/examples/react-reorder-items">Reorder ↗</a> shows how nearby rows make room as an item moves in a single list.</li>
+        </ul>`,
+      },
+      {
+        key: 'review', title: 'Senior review',
+        html: `<p><b>Keep the state readable without the movement.</b> A shared indicator tracks a jump across several tabs. The sample styles selection visually; your tabs also need a programmatic selected state and keyboard navigation. The drag example explains where a row landed, but an accessible move action needs a way to change the order without dragging.</p>`,
+      },
+      {
+        key: 'try', title: 'Try it in your work',
+        html: `<p>Find the public tab example and read how it moves the indicator. Adapt it to two tabs with unequal label lengths. Switch quickly, then switch with reduced motion on: the selected panel and keyboard focus should make sense in both cases.</p>`,
+      },
+    ],
+  },
+  {
+    slug: 'source/anime-js',
+    type: 'source',
+    sub: 'Source · Julian Garnier · JavaScript',
+    title: 'Anime.js',
+    source: 'https://animejs.com/',
+    why: 'Change the timing of a sequence without editing a chain of delays.',
+    topics: ['motion', 'layout'],
+    sections: [
+      {
+        key: 'what', title: 'What it’s for',
+        html: `<p class="lead">The Anime.js demos and docs show how to coordinate timelines, staggers, and layout changes in JavaScript.</p>`,
+      },
+      {
+        key: 'when', title: 'When I use it',
+        html: `<p>Use it to study a sequence with two or more parts that need to stay in sync. Skip the timeline when one CSS transition can communicate the whole change.</p>`,
+      },
+      {
+        key: 'finds', title: 'Best finds',
+        html: `<ul>
+          <li><a class="ul" href="https://animejs.com/documentation/timeline/time-position">Time position ↗</a> compares absolute offsets, relative offsets, and named labels for placing steps.</li>
+          <li><a class="ul" href="https://animejs.com/documentation/layout/usage/css-display-property-animation">CSS display animation ↗</a> shows the same items moving between flex and grid, including a separate exit when items are hidden.</li>
+        </ul>`,
+      },
+      {
+        key: 'review', title: 'Senior review',
+        html: `<p><b>Name the moment you want to keep in sync.</b> A timeline label lets you change the opening without hunting for every delay. The layout demo’s stagger makes the exit easy to study; in a frequently toggled view it can keep the old state on screen too long. Try moving the whole group together first.</p>`,
+      },
+      {
+        key: 'try', title: 'Try it in your work',
+        html: `<p>Find a layout example and identify the class change that triggers it. Adapt that change to a grid/list toggle. Flip it twice before the first transition settles, then turn off movement. The same items should reach the right layout every time.</p>`,
+      },
+    ],
+  },
+  {
+    slug: 'source/konva-demos',
+    type: 'source',
+    sub: 'Source · Konva · Canvas',
+    title: 'Konva demos',
+    source: 'https://konvajs.org/docs/sandbox/',
+    why: 'Show where an object will align while the person is still dragging it.',
+    topics: ['layout', 'micro'],
+    sections: [
+      {
+        key: 'what', title: 'What it’s for',
+        html: `<p class="lead">Runnable canvas examples for editors and diagrams, with code alongside the preview.</p>`,
+      },
+      {
+        key: 'when', title: 'When I use it',
+        html: `<p>Open it for an editor whose objects have free positions, resize handles, or alignment guides. For reorderable rows or static illustrations, keep the normal document layout.</p>`,
+      },
+      {
+        key: 'finds', title: 'Best finds',
+        html: `<ul>
+          <li><a class="ul" href="https://konvajs.org/docs/sandbox/Objects_Snapping.html">Snapping and alignment guides ↗</a> shows guides when a shape snaps to a nearby edge or center.</li>
+          <li><a class="ul" href="https://konvajs.org/docs/sandbox/Limited_Drag_And_Resize.html">Limited drag and resize ↗</a> constrains a shape to the visible stage, including when rotated.</li>
+        </ul>`,
+      },
+      {
+        key: 'review', title: 'Senior review',
+        html: `<p><b>Draw the guide for the actual snap target.</b> A guide explains why an item jumped and where it will land. Too many active targets make fine placement hard. Start with the stage and the closest object, allow a way to bypass snapping, and expose position controls outside the canvas for keyboard users.</p>`,
+      },
+      {
+        key: 'try', title: 'Try it in your work',
+        html: `<p>Find an alignment demo and drag diagonally past another object. Verify when the guide appears and when it clears. Adapt it to two cards at different zoom levels; moving just inside and outside the snap threshold should feel consistent on screen.</p>`,
+      },
+    ],
+  },
 ];

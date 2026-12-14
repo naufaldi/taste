@@ -1,9 +1,10 @@
-// The Skills section (/skills/). Read on 2026-12-07 from the four packs shared in
+// The Skills section (/skills/). The first four packs came from
 // https://www.threads.com/@faizintifada/post/DgkMouxktGG and each skill's own page.
 // Craftwork came from https://craftwork.design/skill and its docs at https://craftwork.design/skill/docs.
+// Remotion came from https://x.com/maxinspo/status/2132094639792423271 and the upstream skill catalog.
 // Summaries, commands and prompts are the authors' words; optional fields appear only where the author publishes them.
 
-export type PackId = 'aiforui' | 'ibelick' | 'jakub' | 'transitions' | 'craftwork';
+export type PackId = 'aiforui' | 'ibelick' | 'jakub' | 'transitions' | 'craftwork' | 'remotion';
 
 export interface Pack {
   id: PackId;
@@ -75,6 +76,15 @@ export const PACKS: Pack[] = [
     author: 'Craftwork',
     site: 'https://craftwork.design/skill',
     blurb: 'Real fonts, icons, components and references instead of defaults.',
+  },
+  {
+    id: 'remotion',
+    name: 'Remotion Agent Skills',
+    author: 'Remotion',
+    site: 'https://www.remotion.dev/docs/agents/skills',
+    repo: 'https://github.com/remotion-dev/skills',
+    install: 'npx skills add remotion-dev/skills',
+    blurb: 'Remotion maintains a list of Agent Skills that define best practices for working in Remotion projects.',
   },
 ];
 
@@ -272,6 +282,15 @@ export const SKILLS: Skill[] = [
       'Resources. Through the Craftwork MCP server it studies real websites first, then picks layouts, components, fonts and icons from one style. Illustrations only when a page needs one.',
       'Keeps the agent proactive by remembering the user’s project with consent and offering seasonal pages ahead of local holidays.',
     ],
+  },
+  {
+    slug: 'remotion-best-practices', pack: 'remotion', title: 'Remotion Best Practices',
+    summary: 'Router for all Remotion skills',
+    source: 'https://github.com/remotion-dev/skills/blob/main/skills/remotion-best-practices/SKILL.md',
+    install: 'npx skills add https://github.com/remotion-dev/skills --skill remotion-best-practices',
+    invoke: '/remotion-best-practices',
+    does: ['This skill encompasses all other skills.'],
+    when: 'Use it if you are not sure which specific skill to use.',
   },
 ];
 
