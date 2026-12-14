@@ -50,6 +50,20 @@ test('built pages agree with the sitemap URL form in metadata and internal page 
   }
 });
 
+test('every Index card shows a lazy local image of the save, or the palette strip for a color save', () => {
+  const covers = [...elements(parse(readFileSync(pages.get('/'), 'utf8')))]
+    .filter((tag) => attribute(tag, 'class')?.split(' ').includes('save-cover'));
+  const savePages = [...pages.keys()].filter((path) => /^\/(component|blog|website|color|source)\/[^/]+\/$/.test(path));
+  assert.equal(covers.length, savePages.length);
+
+  for (const cover of covers) {
+    if (attribute(cover, 'class').includes('palthumb')) continue;
+    assert.equal(cover.tagName, 'img', 'A save card has an empty image area; give the save a real thumb');
+    assert.equal(attribute(cover, 'loading'), 'lazy');
+    assert.ok(readFileSync(join(dist, attribute(cover, 'src'))).length > 0);
+  }
+});
+
 for (const [path, source, count] of [
   ['/source/ten-hero-sections/', 'https://x.com/1Aakib/status/2129559480958611794', 10],
   ['/source/tulytix-landing/', 'https://x.com/uihashir/status/2129739462309724333', 4],
