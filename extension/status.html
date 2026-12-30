@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Taste</title>
+  <style>
+    :root { --page: oklch(98.5% .002 95); --text: oklch(20% .003 95); --muted: oklch(40.6% .003 95); --accent: oklch(46.5% .13 255) }
+    body { width: 240px; margin: 20px; font: 14px/1.5 system-ui, sans-serif; color: var(--text); background: var(--page) }
+    strong { color: var(--accent); font: italic bold 20px Georgia, serif }
+    p { margin: 12px 0; text-wrap: pretty }
+    button, a { color: var(--accent); font: inherit; font-weight: 550; cursor: pointer }
+    button { border: 0; background: var(--text); color: var(--page); border-radius: 8px; padding: 9px 14px }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
+  </style>
+  <script type="module" src="status.js"></script>
+</head>
+<body>
+  <strong>Taste</strong>
+  <p role="status"></p>
+  <a hidden target="_blank" rel="noreferrer">Open in Taste</a>
+  <button hidden>Sign in to Taste</button>
+</body>
+</html>

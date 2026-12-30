@@ -1,4 +1,5 @@
 import { authenticate, connect } from './auth';
+import { authorizeChrome, exchangeChrome } from './chrome';
 import { Invalid, readBody } from './input';
 import { get, list, remove, save } from './store';
 
@@ -7,6 +8,9 @@ const json = (data: unknown, status = 200) => Response.json(data, { status, head
 const empty = () => new Response(null, { status: 204, headers });
 
 async function api(request: Request, env: Env, url: URL) {
+  if (url.pathname === '/api/chrome/token' && request.method === 'POST') {
+    return json(await exchangeChrome(request, env), 201);
+  }
   const client = await authenticate(request, env);
   const owner = client.via === 'owner';
   const { pathname } = url;
@@ -25,6 +29,7 @@ async function api(request: Request, env: Env, url: URL) {
   const capture = /^\/api\/captures\/([\w-]+)(\/media)?$/.exec(pathname);
   if (capture && !capture[2] && method === 'GET') return json(await get(env, client, capture[1]));
   if (!owner) throw new Invalid(403);
+  if (pathname === '/api/chrome/authorize') return authorizeChrome(request, env, headers);
   if (pathname === '/api/connections' && method === 'POST') return json(await connect(request, env), 201);
   const connection = /^\/api\/connections\/([\w-]+)$/.exec(pathname);
   if (connection && method === 'DELETE') {

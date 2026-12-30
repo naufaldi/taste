@@ -12,6 +12,8 @@ The operator configures the single `owner` row out of band: `singleton = 1`, `is
 
 ## Authentication
 
+For the unpacked extension, see [Chrome sign-in and routing](chrome.md). The one-time code exchange at `/api/chrome/token` uses PKCE rather than an owner assertion or a bearer token.
+
 Use the `Cf-Access-Jwt-Assertion` supplied by Access for owner requests. Mutations also require `Origin: https://taste.naufaldi.com`. Clients instead send `Authorization: Bearer <Taste token>`; a bad bearer never falls back to owner access. All responses are private and non-cacheable. JSON input requires `Content-Type: application/json`. Errors return `{error}` with 400/413/415 for bad input, 401 for failed authentication, 403 for insufficient access, 404 for missing items, 409 for replay conflicts or deletion in progress, and 503 for service failures.
 
 | Request | Access and response |

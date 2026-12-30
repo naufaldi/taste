@@ -1,0 +1,49 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { save, source } from '../../extension/capture.js';
+
+const url = 'https://taste.naufaldi.com/captures/record';
+const receipt = { id: 'record', status: 'saved', version: 1, preview: 'ready', url };
+
+test('expired access prompts Chrome sign-in and retries only the original pick once', async () => {
+  let prompts = 0;
+  const pick = { requestId: 'one', kind: 'image' };
+  const calls: string[] = [];
+  const result = await save(pick, 'old', async () => { prompts++; return 'new'; },
+    async (target: string, options: RequestInit) => {
+      assert.equal(target, 'https://taste.naufaldi.com/api/captures');
+      assert.equal(options.credentials, 'omit');
+      assert.equal(options.redirect, 'error');
+      assert.deepEqual(JSON.parse(String(options.body)), pick);
+      calls.push(new Headers(options.headers).get('authorization')!);
+      return calls.length === 1 ? new Response(null, { status: 401 }) : Response.json(receipt, { status: 201 });
+    });
+  assert.equal(prompts, 1);
+  assert.deepEqual(calls, ['Bearer old', 'Bearer new']);
+  assert.deepEqual(result, receipt);
+});
+
+test('the clicked photo wins over a quoting post, surrounding links and timeline URLs', () => {
+  const page = 'https://x.com/host/status/21';
+  const timeline = 'https://x.com/home';
+  const photo = 'https://x.com/artist/status/42/photo/3';
+  const credit = { handle: '@artist', profileUrl: 'https://x.com/artist' };
+  for (const address of [page, timeline, 'https://x.com/artist/status/42']) {
+    assert.deepEqual(source(address, `${photo}?s=20`, [page]), { pageUrl: photo, credit });
+  }
+  assert.deepEqual(source(timeline, undefined, ['https://twitter.com/artist/status/42']), {
+    pageUrl: 'https://x.com/artist/status/42', credit,
+  });
+  assert.deepEqual(source(timeline, undefined, [photo, page]), { pageUrl: timeline });
+  assert.deepEqual(source(timeline, 'https://example.org/artist/status/42'), { pageUrl: timeline });
+  assert.deepEqual(source('https://example.org', photo), { pageUrl: 'https://example.org' });
+});
+
+test('a repeated rejection, server error or invalid receipt cannot confirm a save', async () => {
+  for (const status of [401, 403, 503, 200]) {
+    let prompts = 0;
+    await assert.rejects(save({}, 'old', async () => { prompts++; return 'new'; },
+      async () => Response.json({ ...receipt, url: 'https://example.org/' }, { status })));
+    assert.equal(prompts, status === 401 ? 1 : 0);
+  }
+});
