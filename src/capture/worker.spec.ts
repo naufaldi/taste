@@ -86,7 +86,17 @@ test('Chrome consent requires the owner, a fixed callback and one timely PKCE ex
   assert.equal((await exchange(code, state)).status, 401);
   const results = await Promise.all([exchange(code), exchange(code)]);
   assert.deepEqual(results.map(r => r.status).sort(), [201, 401]);
-  const grant = await results.find(r => r.status === 201)!.json() as { token: string };
+  const grant = await results.find(r => r.status === 201)!.json() as { token: string; owner: string };
+  assert.match(grant.owner, /^[a-f0-9]{64}$/);
+  const renewed = await exchange(await approve(), verifier);
+  assert.equal((await renewed.json() as { owner: string }).owner, grant.owner);
+  const outstanding = await approve();
+  await db.prepare("UPDATE owner SET subject = 'other'").run();
+  try {
+    assert.equal((await exchange(outstanding, verifier)).status, 401);
+  } finally {
+    await db.prepare("UPDATE owner SET subject = 'owner'").run();
+  }
   assert.equal((await send('connection', bearer(grant.token))).status, 200);
   const expired = await approve();
   await db.prepare('UPDATE chrome_codes SET expires_at = 0').run();

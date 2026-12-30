@@ -8,6 +8,13 @@ const authorization = z.object({
   state: nonce, code_challenge: nonce, code_challenge_method: z.literal('S256'),
 });
 
+async function chromeOwner(DB: Env['DB']) {
+  const account = await DB.prepare('SELECT issuer, subject FROM owner WHERE singleton = 1')
+    .first<{ issuer: string; subject: string }>();
+  if (!account) throw new Invalid(401);
+  return digest(JSON.stringify(['chrome', account.issuer, account.subject]));
+}
+
 export async function authorizeChrome(request: Request, { DB }: Env, headers: HeadersInit) {
   const parsed = authorization.safeParse(Object.fromEntries(new URL(request.url).searchParams));
   if (!parsed.success) throw new Invalid();
@@ -41,7 +48,7 @@ export async function authorizeChrome(request: Request, { DB }: Env, headers: He
   const now = Date.now();
   await DB.batch([
     DB.prepare('DELETE FROM chrome_codes WHERE expires_at <= ?').bind(now),
-    DB.prepare('INSERT INTO chrome_codes VALUES (?, ?, ?)').bind(await digest(code), parsed.data.code_challenge, now + 60000),
+    DB.prepare('INSERT INTO chrome_codes VALUES (?, ?, ?)').bind(await digest(code + await chromeOwner(DB)), parsed.data.code_challenge, now + 60000),
   ]);
   const location = new URL(callback);
   location.search = new URLSearchParams({ state: parsed.data.state, code }).toString();
@@ -53,8 +60,9 @@ export async function exchangeChrome(request: Request, { DB }: Env) {
   if (!parsed.success) throw new Invalid();
   const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(parsed.data.code_verifier));
   const challenge = btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const owner = await chromeOwner(DB);
   const used = await DB.prepare('DELETE FROM chrome_codes WHERE digest = ? AND challenge = ? AND expires_at > ? RETURNING digest')
-    .bind(await digest(parsed.data.code), challenge, Date.now()).first();
+    .bind(await digest(parsed.data.code + owner), challenge, Date.now()).first();
   if (!used) throw new Invalid(401);
-  return issueConnection(DB, 'chrome');
+  return { ...await issueConnection(DB, 'chrome'), owner };
 }

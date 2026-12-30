@@ -21,8 +21,11 @@ export async function signIn() {
     body: JSON.stringify({ code, code_verifier: verifier }), signal: AbortSignal.timeout(15000),
   });
   if (response.status !== 201) throw new Error('Sign-in failed');
-  const { token } = await response.json();
+  const { token, owner } = await response.json();
   if (typeof token !== 'string' || !/^[\w-]{32,128}$/.test(token)) throw new Error('Invalid grant');
-  await chrome.storage.local.set({ token });
-  return token;
+  if (typeof owner !== 'string' || !/^[a-f0-9]{64}$/.test(owner)) throw new Error('Invalid owner');
+  const previous = await chrome.storage.local.get('owner');
+  if (previous.owner && previous.owner !== owner) throw new Error('Different owner');
+  await chrome.storage.local.set({ token, owner });
+  return { token, owner };
 }

@@ -55,10 +55,15 @@ test('an unlinked image inside a quoted post outranks the host photo page', asyn
   let onClick!: (info: object, tab: object) => Promise<void>;
   const picks: { pageUrl: string; credit: { handle: string } }[] = [];
   const noop = async () => {};
+  const storage: Record<string, unknown> = { token: 'fixture', owner: 'fixture' };
   Object.assign(globalThis, { chrome: {
-    runtime: { onInstalled: { addListener: noop }, onMessage: { addListener: noop } },
+    runtime: { onInstalled: { addListener: noop }, onStartup: { addListener: noop }, onMessage: { addListener: noop } },
+    alarms: { create: noop, clear: noop, onAlarm: { addListener: noop } },
     contextMenus: { onClicked: { addListener(listener: typeof onClick) { onClick = listener; } } },
-    storage: { local: { setAccessLevel: noop, get: () => ({ token: 'fixture' }) }, session: { set: noop } },
+    storage: { local: {
+      setAccessLevel: noop, get: () => storage, getKeys: () => Object.keys(storage),
+      set: (data: object) => Object.assign(storage, data), remove: (key: string) => delete storage[key],
+    }, session: { set: noop } },
     scripting: { executeScript: async () => [{ result: [artist] }] },
     action: { setTitle: noop, openPopup: noop },
   } });
