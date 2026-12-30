@@ -64,16 +64,27 @@ test("both MCP routes save private picks in workerd, with OAuth consent and revo
   assert.equal((await send(path)).status, 403);
   const wrong = await send(path.replace(encodeURIComponent(resource), encodeURIComponent("https://other.invalid/mcp")), { headers: owner });
   assert.ok([400, 403].includes(wrong.status));
-  const approval = await send(path, { headers: owner });
-  assert.equal(approval.status, 200);
-  const html = await approval.text();
-  const handle = html.match(/name="handle" value="([^"]+)"/)?.[1];
-  assert.ok(handle);
-  const cookie = approval.headers.getSetCookie().map(value => value.split(";")[0]).join("; ");
-  const grant = await send("/authorize", {
-    method: "POST", headers: { ...owner, Origin: issuer, Cookie: cookie },
-    body: new URLSearchParams({ handle, decision: "approve" }),
-  });
+  async function decide(decision: string) {
+    const approval = await send(path, { headers: owner });
+    assert.equal(approval.status, 200);
+    const html = await approval.text();
+    const handle = html.match(/name="handle" value="([^"]+)"/)?.[1];
+    assert.ok(handle);
+    const cookie = approval.headers.getSetCookie().map(value => value.split(";")[0]).join("; ");
+    const policy = approval.headers.get("Referrer-Policy");
+    const origin = policy === "no-referrer" ? "null" : issuer;
+    return send("/authorize", {
+      method: "POST", headers: { ...owner, Origin: origin, Cookie: cookie },
+      body: new URLSearchParams({ handle, decision }),
+    });
+  }
+  const canceled = await decide("deny");
+  assert.equal(canceled.status, 302);
+  const declined = new URL(canceled.headers.get("Location")!);
+  assert.equal(declined.searchParams.get("error"), "access_denied");
+  assert.equal(declined.searchParams.has("code"), false);
+  assert.equal(await db.prepare("SELECT id FROM connections").first(), null);
+  const grant = await decide("approve");
   assert.equal(grant.status, 302);
   const id = await db.prepare("SELECT id FROM connections WHERE via = 'dots'").first<string>("id");
   assert.ok(id);

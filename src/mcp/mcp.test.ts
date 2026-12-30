@@ -14,7 +14,7 @@ const saved = { id: "tabs", status: "saved", url: `${origin}/captures/tabs`, ver
 function setup() {
   const writes: unknown[] = [];
   let connection = { via: "grok-bot", scopes: ["capture:create", "capture:status"] };
-  let reply = () => Response.json(saved, { status: 201 });
+  let reply: () => Response | Promise<Response> = () => Response.json(saved, { status: 201 });
   const service = async (req: Request) => {
     assert.equal(req.headers.get("Authorization"), "Bearer fixture");
     if (req.url === `${origin}/api/connection` && req.method === "GET") return Response.json(connection);
@@ -103,4 +103,19 @@ test("shortlists and ambiguous X posts do not write; the second pick alone is sa
   assert.deepEqual(api.writes, [{ requestId, kind: "url", ...link }]);
   await api.call({ intent: "save", candidates: [{ ...post, photo: 2 }], requestId: "pick-photo-2" });
   assert.deepEqual(api.writes[1], { requestId: "pick-photo-2", kind: "url", pageUrl: `${post.pageUrl}/photo/2` });
+});
+
+test("a stalled write returns an uncertain receipt and can be retried without changing the pick", { timeout: 12_000 }, async (t) => {
+  const api = setup();
+  t.after(() => api.client.close());
+  await api.connect();
+  const args = { intent: "save", candidates: [link] };
+  api.respond(() => new Promise<Response>(() => {}));
+  const stalled = await api.call(args);
+  assert.equal(stalled.isError, true);
+  assert.equal(stalled.structuredContent?.status, "failed");
+  assert.match(JSON.stringify(stalled.content), /same request ID/);
+  api.respond(() => Response.json(saved));
+  assert.equal((await api.call(args)).structuredContent?.url, saved.url);
+  assert.deepEqual(api.writes[1], api.writes[0]);
 });

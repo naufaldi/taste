@@ -5,6 +5,24 @@ import { z } from "zod";
 export const taste = "https://taste.naufaldi.com";
 export type Service = (request: Request) => Promise<Response>;
 
+async function callTaste(service: Service, request: Request, accepted: number[]) {
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      reject(new Error("Taste timed out"));
+    }, 8_000);
+  });
+  try {
+    const call = service(new Request(request, { signal: controller.signal }))
+      .then(response => accepted.includes(response.status) ? response.json() : null);
+    return await Promise.race([call, timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 const url = z.url({ protocol: /^https?$/ }).max(4096).refine(value => {
   const parsed = new URL(value);
   return !parsed.username && !parsed.password;
@@ -79,9 +97,8 @@ export async function handleMcp(request: Request, service: Service, via: "grok-b
   if (!authorization?.match(/^Bearer \S+$/i)) return denied();
   const headers = { Authorization: authorization, "Content-Type": "application/json" };
   try {
-    const check = await service(new Request(`${taste}/api/connection`, { headers }));
-    if (check.status !== 200) return denied();
-    const connection = z.object({ via: z.literal(via), scopes: z.array(z.string()) }).safeParse(await check.json());
+    const check = await callTaste(service, new Request(`${taste}/api/connection`, { headers }), [200]);
+    const connection = z.object({ via: z.literal(via), scopes: z.array(z.string()) }).safeParse(check);
     if (!connection.success || !["capture:create", "capture:status"].every(scope => connection.data.scopes.includes(scope))) return denied();
   } catch {
     return new Response(null, { status: 503 });
@@ -97,11 +114,10 @@ export async function handleMcp(request: Request, service: Service, via: "grok-b
     if ("content" in selected) return selected;
     const failed = answer("failed", "Taste did not confirm the save. Check access and retry with the same request ID.");
     try {
-      const response = await service(new Request(`${taste}/api/captures`, {
+      const response = await callTaste(service, new Request(`${taste}/api/captures`, {
         method: "POST", headers, body: JSON.stringify({ requestId: args.requestId, ...selected }),
-      }));
-      if (![200, 201].includes(response.status)) return failed;
-      const result = receipt.parse(await response.json());
+      }), [200, 201]);
+      const result = receipt.parse(response);
       const status = result.status === "version" ? "saved_version" : result.status;
       const label = { saved: "Saved", already_saved: "Already saved", saved_version: "Saved a new version" }[status];
       const item = selected.kind === "image" ? "image" : "link only (no image uploaded)";
