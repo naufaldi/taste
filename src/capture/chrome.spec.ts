@@ -5,6 +5,22 @@ import { save, source } from '../../extension/capture.js';
 const url = 'https://taste.naufaldi.com/captures/record';
 const receipt = { id: 'record', status: 'saved', version: 1, preview: 'ready', url };
 
+test('an existing study opens only at its matching Taste catalog path', async () => {
+  const study = {
+    ...receipt, status: 'already_saved', id: 'source/component-gallery',
+    url: 'https://taste.naufaldi.com/source/component-gallery/',
+  };
+  const open = (data: typeof study, kind = 'url') =>
+    save({ kind }, 'fixture', undefined, async () => Response.json(data));
+  assert.deepEqual(await open(study), study);
+  await assert.rejects(open(study, 'image'));
+  for (const invalid of [
+    { status: 'saved' }, { url: 'https://example.org/source/component-gallery/' },
+    { id: 'source/other' }, { id: 'api/connection', url: 'https://taste.naufaldi.com/api/connection/' },
+    { id: 'source/../admin', url: 'https://taste.naufaldi.com/source/../admin/' },
+  ]) await assert.rejects(open({ ...study, ...invalid }));
+});
+
 test('expired access prompts Chrome sign-in and retries only the original pick once', async () => {
   let prompts = 0;
   const pick = { requestId: 'one', kind: 'image' };
@@ -55,10 +71,15 @@ test('an unlinked image inside a quoted post outranks the host photo page', asyn
   let onClick!: (info: object, tab: object) => Promise<void>;
   const picks: { pageUrl: string; credit: { handle: string } }[] = [];
   const noop = async () => {};
+  const storage: Record<string, unknown> = { token: 'fixture', owner: 'fixture' };
   Object.assign(globalThis, { chrome: {
-    runtime: { onInstalled: { addListener: noop }, onMessage: { addListener: noop } },
+    runtime: { onInstalled: { addListener: noop }, onStartup: { addListener: noop }, onMessage: { addListener: noop } },
+    alarms: { create: noop, clear: noop, onAlarm: { addListener: noop } },
     contextMenus: { onClicked: { addListener(listener: typeof onClick) { onClick = listener; } } },
-    storage: { local: { setAccessLevel: noop, get: () => ({ token: 'fixture' }) }, session: { set: noop } },
+    storage: { local: {
+      setAccessLevel: noop, get: () => storage, getKeys: () => Object.keys(storage),
+      set: (data: object) => Object.assign(storage, data), remove: (key: string) => delete storage[key],
+    }, session: { set: noop } },
     scripting: { executeScript: async () => [{ result: [artist] }] },
     action: { setTitle: noop, openPopup: noop },
   } });
