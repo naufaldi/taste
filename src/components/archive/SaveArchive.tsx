@@ -8,6 +8,7 @@ import { Tabs, TabsItem, TabsPanel } from '@/components/ui/tabs';
 import { SearchInput } from '@/components/SearchInput';
 import { thumbSizeFor } from '@/data/thumbs';
 import { useFlipList } from '@/lib/use-flip-list';
+import { CaptureCover, CaptureDetail, describeCapture, useCaptures } from './Captures';
 
 interface ArchiveCard {
   slug: string;
@@ -66,6 +67,7 @@ function useColumns() {
 }
 
 export default function SaveArchive({ saves, topics, paletteTokens }: SaveArchiveProps) {
+  const { receipt, items: captures, unavailable } = useCaptures();
   const [filter, setFilter] = useState({ query: '', topic: 'all' });
   const { query, topic } = filter;
   const filterId = useId();
@@ -85,6 +87,12 @@ export default function SaveArchive({ saves, topics, paletteTokens }: SaveArchiv
   const visible = saves.filter((save) =>
     (topic === 'all' || save.topics.includes(topic)) &&
     `${save.title} ${save.why} ${save.kind} ${save.topicLabels}`.toLowerCase().includes(needle));
+  const privateSaves = topic === 'all' ? captures.flatMap(item => {
+    const info = describeCapture(item);
+    return [info.title, info.kind, info.credit, info.source].join(' ').toLowerCase().includes(needle)
+      ? [{ item, ...info }] : [];
+  }) : [];
+  const count = privateSaves.length + visible.length;
 
   // A filter restored by the back/forward cache must match the empty search field.
   useEffect(() => {
@@ -93,12 +101,14 @@ export default function SaveArchive({ saves, topics, paletteTokens }: SaveArchiv
     return () => removeEventListener('pageshow', reset);
   }, []);
 
+  if (receipt) return <FluidProvider><CaptureDetail item={captures[0]} unavailable={unavailable} /></FluidProvider>;
+
   return (
     <FluidProvider>
       <section className="save-archive" aria-labelledby="archive-heading">
         <header className="archive-heading">
           <h2 id="archive-heading">{topics[topicIndex].label}</h2>
-          <p role="status">{visible.length} {visible.length === 1 ? 'save' : 'saves'}</p>
+          <p role="status">{count} {count === 1 ? 'save' : 'saves'}</p>
         </header>
         <div className="archive-tools">
           <form role="search" autoComplete="off" onSubmit={(event) => event.preventDefault()}>
@@ -113,13 +123,24 @@ export default function SaveArchive({ saves, topics, paletteTokens }: SaveArchiv
           <Tabs aria-label="Filter by topic" idPrefix={filterId} selectedIndex={topicIndex}
             onSelect={(index) => setArchiveFilter({ topic: topics[index].id })}>
             {topics.map((item, index) => (
-              <TabsItem key={item.id} index={index} label={`${item.id === 'all' ? 'All' : item.label} ${item.count}`} />
+              <TabsItem key={item.id} index={index} label={item.id === 'all' ? `All ${item.count + captures.length}` : `${item.label} ${item.count}`} />
             ))}
           </Tabs>
         </div>
         <TabsPanel ref={ref} index={topicIndex} selectedIndex={topicIndex} idPrefix={filterId} className="save-grid-frame">
-          {visible.length > 0 && (
+          {count > 0 && (
             <CardGroup columns={columns} separated border="outlined" className="save-grid">
+              {privateSaves.map(({ item, kind, title, host, credit }) => (
+                <Card key={item.id} data-flip-key={item.id} href={`/captures/${item.id}`} label={`Open private save: ${title}`} className="save-card capture-card">
+                  <CaptureCover item={item} />
+                  <CardHeader>
+                    <p className="save-kind">{kind}</p>
+                    <h3><CardTitle>{title}</CardTitle></h3>
+                    <CardDescription>{host && host !== title ? `${host} · ` : ''}{credit}</CardDescription>
+                    <p className="save-topics">Add why</p>
+                  </CardHeader>
+                </Card>
+              ))}
               {visible.map((save) => (
                 <Card key={save.slug} data-flip-key={save.slug} href={`/${save.slug}/`} label={`Read ${save.title}`} className="save-card">
                   <Cover save={save} paletteTokens={paletteTokens} />
@@ -147,7 +168,7 @@ export default function SaveArchive({ saves, topics, paletteTokens }: SaveArchiv
               ))}
             </CardGroup>
           )}
-          {visible.length === 0 && (
+          {count === 0 && (
             <div className="archive-empty" data-flip-key="empty">
               <h3>No matching saves</h3>
               <p>{query.trim() ? <>Nothing matches “{query.trim()}”. Try another word or topic.</> : 'Try another topic.'}</p>
