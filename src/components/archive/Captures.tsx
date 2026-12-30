@@ -1,20 +1,9 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Link2, ImageOff } from 'lucide-react';
 import { ArticleLinks, BackLink } from '../ArticleActions';
-
-interface Capture {
-  id: string;
-  kind: 'image' | 'url' | 'viewport' | 'region';
-  title?: string;
-  pageUrl?: string;
-  mediaUrl?: string;
-  credit?: { name?: string; handle?: string; profileUrl?: string };
-  media: string | null;
-  preview: 'pending' | 'ready' | 'blocked' | 'failed';
-  version: number;
-  capturedAt: string;
-  via: 'dots' | 'grok-bot' | 'chrome' | 'owner';
-}
+import { Button } from '../ui/button';
+import { Input } from '../ui/input';
+import { studyDraft, type Capture } from './study-draft';
 
 const kinds = { image: 'Image', url: 'Link', viewport: 'Screenshot', region: 'Region' };
 const clients = { dots: 'dots', 'grok-bot': 'Grok Bot', chrome: 'Chrome', owner: 'Taste' };
@@ -107,7 +96,21 @@ export function useCaptures() {
   return { receipt, ...view };
 }
 
+async function readImage(path: string) {
+  const response = await fetch(path, { cache: 'no-store', redirect: 'error', mode: 'same-origin' });
+  const blob = await response.blob();
+  if (!response.ok || !['image/png', 'image/jpeg', 'image/webp'].includes(blob.type) || !blob.size) throw new Error();
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(reader.error);
+    reader.onload = () => resolve(String(reader.result));
+    reader.readAsDataURL(blob);
+  });
+}
+
 export function CaptureDetail({ item, unavailable }: { item?: Capture; unavailable?: boolean }) {
+  const [why, setWhy] = useState('');
+  const [status, setStatus] = useState<'idle' | 'preparing' | 'failed'>('idle');
   if (!item) return (
     <div className="dhead">
       <BackLink href="/" label="Index" />
@@ -126,7 +129,36 @@ export function CaptureDetail({ item, unavailable }: { item?: Capture; unavailab
         <ArticleLinks source={source} topics={[]} />
       </div>
       <CaptureCover item={item} detail />
-      <p className="save-topics">Add why</p>
+      <form className="capture-study" onSubmit={async event => {
+        event.preventDefault();
+        if (status === 'preparing') return;
+        setStatus('preparing');
+        try {
+          const draft = await studyDraft(item, why, readImage);
+          if (!draft) {
+            setStatus('idle');
+            return;
+          }
+          const link = document.createElement('a');
+          const url = URL.createObjectURL(new Blob([JSON.stringify(draft)], { type: 'application/json' }));
+          link.href = url;
+          link.download = 'taste-save.json';
+          link.click();
+          window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+          setStatus('idle');
+        } catch {
+          setStatus('failed');
+        }
+      }}>
+        <label htmlFor="study-why">Why save this?</label>
+        <Input id="study-why" autoComplete="off" aria-describedby="study-help" value={why}
+          readOnly={status === 'preparing'} onChange={event => setWhy(event.target.value)} />
+        <p id="study-help" className="save-topics">
+          Optional. Download a private file for taste-save{item.media ? ' with this image' : ''}. Taste won’t store your note or publish anything.
+        </p>
+        <Button type="submit" variant="secondary" disabled={!why.trim()} loading={status === 'preparing'}>Download draft</Button>
+        {status === 'failed' && <p role="alert">Couldn’t prepare the draft. Your capture is unchanged. Try again.</p>}
+      </form>
     </article>
   );
 }

@@ -2,7 +2,9 @@
 
 The public archive stays static. The Worker handles `/api/*` and `/captures/*` before assets and forwards everything else to Astro's `dist`. Captures never enter the build, sitemap or a public bucket.
 
-Keep `/` public. Configure Access for `/captures/*` and the owner's `/api/*` requests with the same Taste application and session. A signed-in owner's Index reads the paginated list at load, on return to the tab and every 30 seconds while visible. A denied request or sign-in redirect leaves only the public studies. Receipt links (`/captures/:id`) require owner access, reuse the Index shell without caching it, and read the matching metadata and media through the same authenticated API. The browser never needs a connector token. “Add why” marks an unwritten note; this view is read-only.
+Keep `/` public. Configure Access for `/captures/*` and the owner's `/api/*` requests with the same Taste application and session. A signed-in owner's Index reads the paginated list at load, on return to the tab and every 30 seconds while visible. A denied request or sign-in redirect leaves only the public studies. Receipt links (`/captures/:id`) require owner access, reuse the Index shell without caching it, and read the matching metadata and media through the same authenticated API. The browser never needs a connector token.
+
+On a receipt, the owner can enter a reason and download `taste-save.json` for the [taste-save workflow](../.agents/skills/taste-save/SKILL.md). This reads the selected image when present but writes nothing to the API. The file includes the note, source, available credit, receipt path, version and image bytes. Keep it outside the repository. Leaving the reason blank produces no draft.
 
 ## Running locally
 
