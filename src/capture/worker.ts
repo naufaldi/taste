@@ -1,0 +1,61 @@
+import { authenticate, connect } from './auth';
+import { Invalid, readBody } from './input';
+import { get, list, remove, save } from './store';
+
+const headers = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
+const json = (data: unknown, status = 200) => Response.json(data, { status, headers });
+const empty = () => new Response(null, { status: 204, headers });
+
+async function api(request: Request, env: Env, url: URL) {
+  const client = await authenticate(request, env);
+  const owner = client.via === 'owner';
+  const { pathname } = url;
+  const { method } = request;
+  if (pathname === '/api/connection' && method === 'GET') {
+    return json({ via: client.via, scopes: ['capture:create', 'capture:status'] });
+  }
+  if (pathname === '/api/connection' && method === 'DELETE' && !owner) {
+    await env.DB.prepare('DELETE FROM connections WHERE id = ?').bind(client.id).run();
+    return empty();
+  }
+  if (pathname === '/api/captures' && method === 'POST') {
+    const result = await save(env, client, await readBody(request));
+    return json(result.receipt, result.created ? 201 : 200);
+  }
+  const capture = /^\/api\/captures\/([\w-]+)(\/media)?$/.exec(pathname);
+  if (capture && !capture[2] && method === 'GET') return json(await get(env, client, capture[1]));
+  if (!owner) throw new Invalid(403);
+  if (pathname === '/api/connections' && method === 'POST') return json(await connect(request, env), 201);
+  const connection = /^\/api\/connections\/([\w-]+)$/.exec(pathname);
+  if (connection && method === 'DELETE') {
+    await env.DB.prepare('DELETE FROM connections WHERE id = ?').bind(connection[1]).run();
+    return empty();
+  }
+  if (pathname === '/api/captures' && method === 'GET') return json(await list(env, url.searchParams.get('cursor')));
+  if (capture && !capture[2] && method === 'DELETE') {
+    await remove(env, capture[1]);
+    return empty();
+  }
+  if (capture?.[2] && method === 'GET') {
+    const row = await env.DB.prepare('SELECT media_type FROM captures WHERE id = ? AND deleting = 0')
+      .bind(capture[1]).first<{ media_type: string }>();
+    if (!row?.media_type) throw new Invalid(404);
+    const object = await env.MEDIA.get(capture[1]);
+    if (!object) throw new Invalid(404);
+    return new Response(object.body, { headers: { ...headers, 'Content-Type': row.media_type } });
+  }
+  throw new Invalid(404);
+}
+
+export default {
+  async fetch(request: Request, env: Env) {
+    const url = new URL(request.url);
+    if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
+    try {
+      return await api(request, env, url);
+    } catch (error) {
+      const status = error instanceof Invalid ? error.status : 503;
+      return json({ error: status === 503 ? 'service_unavailable' : `request_${status}` }, status);
+    }
+  },
+};
