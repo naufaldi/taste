@@ -2,6 +2,8 @@ import { authenticate, connect } from './auth';
 import { Invalid, readBody } from './input';
 import { get, list, remove, save } from './store';
 
+declare const HTMLRewriter: typeof import('@cloudflare/workers-types').HTMLRewriter;
+
 const headers = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
 const json = (data: unknown, status = 200) => Response.json(data, { status, headers });
 const empty = () => new Response(null, { status: 204, headers });
@@ -50,8 +52,26 @@ async function api(request: Request, env: Env, url: URL) {
 export default {
   async fetch(request: Request, env: Env) {
     const url = new URL(request.url);
-    if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
+    const receipt = /^\/captures\/([\w-]+)\/?$/.exec(url.pathname);
+    if (!receipt && !url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
     try {
+      if (receipt) {
+        if (request.method !== 'GET') throw new Invalid(404);
+        const client = await authenticate(request, env);
+        if (client.via !== 'owner') throw new Invalid(403);
+        const shell = await env.ASSETS.fetch(new URL('/', url));
+        if (!shell.ok) throw new Invalid(503);
+        const page = new HTMLRewriter()
+          .on('html', { element(el) { el.setAttribute('data-receipt', receipt[1]); } })
+          .on('title', { element(el) { el.setInnerContent('Private save · taste'); } })
+          .on('.hero', { element(el) { el.remove(); } })
+          .transform(shell);
+        page.headers.set('Cache-Control', headers['Cache-Control']);
+        page.headers.set('X-Robots-Tag', 'noindex, nofollow');
+        page.headers.set('Referrer-Policy', 'no-referrer');
+        page.headers.delete('ETag');
+        return page;
+      }
       return await api(request, env, url);
     } catch (error) {
       const status = error instanceof Invalid ? error.status : 503;

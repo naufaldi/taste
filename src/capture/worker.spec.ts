@@ -16,6 +16,14 @@ const bundle = await build({
 const mf = new Miniflare(convertV4MiniflareOptions({
   modules: true, script: bundle.outputFiles[0].text, compatibilityDate: '2026-12-17',
   d1Databases: ['DB'], r2Buckets: ['MEDIA'],
+  serviceBindings: {
+    ASSETS: request => {
+      assert.equal(new URL(request.url).pathname, '/');
+      return new Response('<html><head><title>Index</title></head><body><div class="hero">Public Index</div></body></html>', {
+        headers: { 'Content-Type': 'text/html' },
+      });
+    },
+  },
   outboundService(request) {
     assert.equal(request.url, `${issuer}/cdn-cgi/access/certs`);
     return Response.json({ keys: [jwk] });
@@ -48,6 +56,32 @@ const connection = await grant('dots');
 const client = bearer(connection.token);
 const link = { requestId: 'retry', kind: 'url', pageUrl: 'https://example.org/' };
 accessContract(token => send('captures', bearer(token), link), connection.token);
+
+test('a private receipt opens only for the owner and never changes the public Index', async () => {
+  const saved = await send('captures', client, { ...link, requestId: 'receipt', pageUrl: 'https://example.org/notebook' });
+  const { id, url } = await saved.json() as Receipt;
+  for (const headers of [{}, client, { 'cf-access-jwt-assertion': await signed('other') }]) {
+    const page = await mf.dispatchFetch(url, { headers });
+    assert.equal(page.status, headers === client ? 403 : 401);
+    assert.doesNotMatch(await page.text(), /notebook|data-receipt/);
+  }
+  const page = await mf.dispatchFetch(url, { headers: owner });
+  assert.equal(page.status, 200);
+  assert.equal(page.headers.get('Cache-Control'), 'private, no-store');
+  assert.equal(page.headers.get('Referrer-Policy'), 'no-referrer');
+  assert.match(page.headers.get('X-Robots-Tag')!, /noindex/);
+  const html = await page.text();
+  assert.ok(html.includes(`data-receipt="${id}"`));
+  assert.doesNotMatch(html, /Public Index|notebook/);
+  const index = await mf.dispatchFetch(origin);
+  const publicHtml = await index.text();
+  assert.match(publicHtml, /Public Index/);
+  assert.doesNotMatch(publicHtml, /data-receipt|notebook/);
+  const list = await (await send('captures', owner)).json() as { items: { id: string }[] };
+  assert.ok(list.items.some(item => item.id === id));
+  assert.equal((await send('captures', {})).status, 401);
+  assert.equal((await send('captures', client)).status, 403);
+});
 
 test('only the configured owner can issue grants; revocation is isolated', async () => {
   for (const assertion of [await signed('other'), await signed('owner', 'other'), 'invalid']) {
