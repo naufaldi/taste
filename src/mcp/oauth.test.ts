@@ -38,7 +38,9 @@ test("both MCP routes save private picks in workerd, with OAuth consent and revo
   }] }));
   t.after(() => mf.dispose());
   const db = await mf.getD1Database("DB", "taste");
-  const sql = await readFile("../../migrations/0001_captures.sql", "utf8");
+  const sql = await readFile("../../migrations/0001_captures.sql", "utf8")
+    + await readFile("../../migrations/0002_chrome.sql", "utf8")
+    + await readFile("../../migrations/0003_previews.sql", "utf8");
   await db.batch(sql.split(";").filter(stmt => stmt.trim()).map(stmt => db.prepare(stmt)));
   await db.prepare("INSERT INTO owner VALUES (1, ?, ?, ?)").bind(access, "taste", "owner").run();
   const origin = "https://taste.naufaldi.com";
