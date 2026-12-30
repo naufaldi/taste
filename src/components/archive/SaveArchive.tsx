@@ -67,7 +67,7 @@ function useColumns() {
 }
 
 export default function SaveArchive({ saves, topics, paletteTokens }: SaveArchiveProps) {
-  const { receipt, items: captures, unavailable } = useCaptures();
+  const { receipt, items: captures, unavailable, refresh } = useCaptures();
   const [filter, setFilter] = useState({ query: '', topic: 'all' });
   const { query, topic } = filter;
   const filterId = useId();
@@ -101,7 +101,7 @@ export default function SaveArchive({ saves, topics, paletteTokens }: SaveArchiv
     return () => removeEventListener('pageshow', reset);
   }, []);
 
-  if (receipt) return <FluidProvider><CaptureDetail item={captures[0]} unavailable={unavailable} /></FluidProvider>;
+  if (receipt) return <FluidProvider><CaptureDetail item={captures[0]} unavailable={unavailable} onRefresh={refresh} /></FluidProvider>;
 
   return (
     <FluidProvider>
@@ -132,7 +132,7 @@ export default function SaveArchive({ saves, topics, paletteTokens }: SaveArchiv
             <CardGroup columns={columns} separated border="outlined" className="save-grid">
               {privateSaves.map(({ item, kind, title, host, credit }) => (
                 <Card key={item.id} data-flip-key={item.id} href={`/captures/${item.id}`} label={`Open private save: ${title}`} className="save-card capture-card">
-                  <CaptureCover item={item} />
+                  <CaptureCover item={item} onRefresh={refresh} />
                   <CardHeader>
                     <p className="save-kind">{kind}</p>
                     <h3><CardTitle>{title}</CardTitle></h3>

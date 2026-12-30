@@ -10,14 +10,15 @@ type Receipt = {
 type Row = {
   id: string; version: number; preview: string; via: string; captured_at: string;
   metadata: string; media_type: string | null;
+  preview_attempts: number; preview_reason: string | null;
 };
 
-async function discard({ DB, MEDIA }: Env, id: string) {
+export async function discard({ DB, MEDIA }: Env, id: string) {
   await MEDIA.delete(id);
   await DB.prepare('DELETE FROM pending_uploads WHERE id = ?').bind(id).run();
 }
 
-async function stage(env: Env, id: string, bytes: Uint8Array, now: number) {
+export async function stage(env: Env, id: string, bytes: Uint8Array, now: number) {
   const stale = await env.DB.prepare('SELECT id FROM pending_uploads WHERE expires_at <= ? LIMIT 10')
     .bind(now).all<{ id: string }>();
   for (const upload of stale.results) await discard(env, upload.id);
@@ -74,6 +75,7 @@ function detail(row: Row) {
   return {
     ...JSON.parse(row.metadata), id: row.id, via: row.via, version: row.version,
     capturedAt: row.captured_at, preview: row.preview,
+    previewAttempts: row.preview_attempts, previewReason: row.preview_reason,
     media: row.media_type ? `/api/captures/${row.id}/media` : null,
   };
 }
@@ -105,11 +107,11 @@ export async function get({ DB }: Env, client: Client, id: string) {
 
 export async function remove({ DB, MEDIA }: Env, id: string) {
   const rows = await DB.prepare(`UPDATE captures SET deleting = 1
-    WHERE subject = (SELECT subject FROM captures WHERE id = ?) RETURNING id`)
-    .bind(id).all<{ id: string }>();
+    WHERE subject = (SELECT subject FROM captures WHERE id = ?) RETURNING COALESCE(preview_key, id) AS object_key`)
+    .bind(id).all<{ object_key: string }>();
   if (!rows.results.length) throw new Invalid(404);
   for (let i = 0; i < rows.results.length; i += 1000) {
-    await MEDIA.delete(rows.results.slice(i, i + 1000).map(row => row.id));
+    await MEDIA.delete(rows.results.slice(i, i + 1000).map((row: { object_key: string }) => row.object_key));
   }
   await DB.batch([
     DB.prepare(`DELETE FROM receipts WHERE capture_id IN

@@ -1,6 +1,7 @@
 import { authenticate, connect } from './auth';
 import { authorizeChrome, exchangeChrome } from './chrome';
 import { Invalid, readBody } from './input';
+import { queue, retry, scheduled } from './preview';
 import { get, list, remove, save } from './store';
 
 declare const HTMLRewriter: typeof import('@cloudflare/workers-types').HTMLRewriter;
@@ -31,6 +32,11 @@ async function api(request: Request, env: Env, url: URL) {
   const capture = /^\/api\/captures\/([\w-]+)(\/media)?$/.exec(pathname);
   if (capture && !capture[2] && method === 'GET') return json(await get(env, client, capture[1]));
   if (!owner) throw new Invalid(403);
+  const failed = /^\/api\/captures\/([\w-]+)\/retry$/.exec(pathname);
+  if (failed && method === 'POST') {
+    await retry(env, failed[1]);
+    return empty();
+  }
   if (pathname === '/api/chrome/authorize') return authorizeChrome(request, env, headers);
   if (pathname === '/api/connections' && method === 'POST') return json(await connect(request, env), 201);
   const connection = /^\/api\/connections\/([\w-]+)$/.exec(pathname);
@@ -44,10 +50,10 @@ async function api(request: Request, env: Env, url: URL) {
     return empty();
   }
   if (capture?.[2] && method === 'GET') {
-    const row = await env.DB.prepare('SELECT media_type FROM captures WHERE id = ? AND deleting = 0')
-      .bind(capture[1]).first<{ media_type: string }>();
+    const row = await env.DB.prepare('SELECT media_type, preview_key FROM captures WHERE id = ? AND deleting = 0')
+      .bind(capture[1]).first<{ media_type: string; preview_key: string | null }>();
     if (!row?.media_type) throw new Invalid(404);
-    const object = await env.MEDIA.get(capture[1]);
+    const object = await env.MEDIA.get(row.preview_key ?? capture[1]);
     if (!object) throw new Invalid(404);
     return new Response(object.body, { headers: { ...headers, 'Content-Type': row.media_type } });
   }
@@ -55,6 +61,8 @@ async function api(request: Request, env: Env, url: URL) {
 }
 
 export default {
+  scheduled,
+  queue,
   async fetch(request: Request, env: Env) {
     const url = new URL(request.url);
     const receipt = /^\/captures\/([\w-]+)\/?$/.exec(url.pathname);

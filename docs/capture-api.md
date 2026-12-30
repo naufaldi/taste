@@ -30,6 +30,7 @@ Use the `Cf-Access-Jwt-Assertion` supplied by Access for owner requests. Mutatio
 | `GET /api/captures/:id` | Owner gets metadata, `via`, `version`, `capturedAt`, `preview` and relative `media` or null. A connection gets only `{id, version, preview}` for its own receipts during the replay window. |
 | `GET /api/captures?cursor=…` | Owner only. `{items, cursor}` in descending creation order, up to 50 versions per page. Null cursor ends the list. |
 | `GET /api/captures/:id/media` | Owner only. Original bytes, not a signed public URL. |
+| `POST /api/captures/:id/retry` | Owner only, no body. Restart a failed link preview, 204. A missing, deleted or non-failed link returns 409. |
 | `DELETE /api/captures/:id` | Owner only. Hides all versions, removes their objects and receipts, then returns 204. Retry the same ID after storage failure. |
 
 These are Taste credentials, not third-party OAuth tokens. The connector is responsible for OAuth consent, PKCE, metadata, refresh and retaining Taste tokens server-side. It must never send an owner assertion or Taste token back to a bot.
@@ -42,11 +43,21 @@ These are Taste credentials, not third-party OAuth tokens. The connector is resp
 
 Each gesture needs a unique `requestId` (1–128 letters, digits, `_`, `.`, `:`, `-`). Optional `title` and `credit: {name?, handle?, profileUrl?}` are metadata only. Absence of credit means credit needed. Unknown fields, including `why`, `via` and publication flags, are rejected.
 
-- `url` requires `pageUrl`. Tracking keys are removed; meaningful parameters and X photo paths stay intact. A study match returns its public URL. New URL records start `pending`. A preview processor can update `preview` to `failed` or `blocked` without affecting the capture. This API does not fetch submitted URLs. A future fetcher must validate resolved IPs and redirects, not just URL syntax.
+- `url` requires `pageUrl`. Tracking keys are removed; meaningful parameters and X photo paths stay intact. A study match returns its public URL. New URL records start `pending`. The save request does not fetch submitted URLs or wait for a queue.
 - `image` accepts optional `pageUrl` and `mediaUrl`. With no page it matches uploads by file hash. A numbered X photo matches by post ID and photo number.
 - `viewport` and `region` require `pageUrl` and `geometry: {width, height, pixelRatio, scrollX, scrollY}`. Regions add `geometry.rect: {x, y, width, height}`.
 - All non-URL kinds require `image: {base64, contentType}` with raw base64 PNG, JPEG or WebP. The entire JSON body is capped at 12 MiB. The service checks signatures, not image decodability.
 
 The receipt is `{id, url, status, version, preview}`. A new record returns 201 and `saved` or `version`. A repeat pick returns 200 and `already_saved`. Retrying the same normalized request on the same connection within 30 days returns 200 and the original receipt, even if preview status changed. Different content with the same request ID conflicts. Use the status endpoint for current state. New record links target the separately implemented owner page `/captures/:id`.
 
-D1 batches serialize version assignment and receipt creation. R2 uploads use independent random keys. A losing duplicate discards its upload; an interrupted upload remains private and is reclaimed on subsequent media saves after an hour (up to ten at a time). Monitor `pending_uploads` for stalled cleanup and retry interrupted deletions by ID. Preview generation and page fingerprinting are separate slices.
+D1 batches serialize version assignment and receipt creation. R2 uploads use independent random keys. A losing duplicate discards its upload; an interrupted upload remains private and is reclaimed on subsequent media saves after an hour (up to ten at a time). Monitor `pending_uploads` for stalled cleanup and retry interrupted deletions by ID. Page fingerprinting is separate.
+
+## Link previews
+
+The pending record doubles as a durable job. Every minute the scheduled handler picks up to 25 due links, including existing pending saves. Only the capture ID and a single-use ticket go to `PREVIEWS`. The consumer claims the ticket before fetching and checks its claim again before attaching private R2 bytes. Deletion or a newer claim wins. An interrupted dispatch or consumer becomes eligible again after two minutes. D1 counts attempts, not queue deliveries.
+
+The consumer uses fresh public HTTP(S) requests without owner headers, default ports only, with up to three manually checked redirects per resource and a ten-second network deadline. It accepts a direct PNG, JPEG or WebP or a social image (`og:image` or `twitter:image`) from HTML. HTML is limited to 512 KiB, images to 4 MiB. No JavaScript runs, no browser rendering is required, and no remote image URL reaches the owner's browser as an image source.
+
+Owner reads include `previewAttempts` and `previewReason`. Unsafe destinations, refusals, password forms and missing or unsupported images become `blocked`. Network, temporary server or storage errors get up to three attempts, then `failed`. Retry resets the counter. The original link stays available in every state.
+
+**Release boundary:** the local Wrangler template sets the build constant `PUBLIC_EDGE_PREVIEWS` to `false`. Local workerd does not provide the [deployed Worker’s outbound IP protections](https://developers.cloudflare.com/workers/runtime-apis/fetch/#outbound-fetch-ip-protections). Tests enable the code only with all outbound requests intercepted by fixtures. Never enable it on unrestricted local networking. For a separately authorized edge release, apply migration 0003, configure the private queue producer and consumer and minute trigger, retain `global_fetch_strictly_public` for same-zone routing, then set the build constant to `true` in that deployment configuration. Use deployed global fetch, not a private network binding: the edge rejects private DNS destinations at connection time, including redirect and image hosts. Verify routing and limits before enabling; the trigger also processes old pending links.

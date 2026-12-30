@@ -17,8 +17,11 @@ export function describeCapture(item: Capture) {
   return { source, host, credit, kind, title: item.title ?? host ?? 'Uploaded image' };
 }
 
-export function CaptureCover({ item, detail = false }: { item: Capture; detail?: boolean }) {
+type Refresh = { onRefresh: () => void };
+
+export function CaptureCover({ item, detail = false, onRefresh }: Refresh & { item: Capture; detail?: boolean }) {
   const [broken, setBroken] = useState(false);
+  const [retry, setRetry] = useState<'idle' | 'sending' | 'error'>('idle');
   if (item.media && !broken) {
     return <img className={detail ? 'heroimg' : 'save-cover'} src={item.media}
       loading={detail ? 'eager' : 'lazy'} alt={detail ? describeCapture(item).title : ''} onError={() => setBroken(true)} />;
@@ -28,7 +31,24 @@ export function CaptureCover({ item, detail = false }: { item: Capture; detail?:
   return (
     <div className="save-cover capture-placeholder">
       <Icon size={20} aria-hidden="true" />
-      {pending ? 'Preview pending' : item.preview === 'blocked' ? 'Preview blocked' : 'Preview unavailable'}
+      <span role="status">{pending ? 'Preview pending' : item.preview === 'blocked' ? 'Preview blocked'
+        : retry === 'error' ? 'Couldn’t retry preview' : item.preview === 'failed' ? 'Preview failed' : 'Preview unavailable'}</span>
+      {item.preview === 'blocked' && <span>Use “Save visible area” in Chrome.</span>}
+      {item.preview === 'failed' && item.kind === 'url' && (
+        <Button className="relative z-30 min-h-11" variant="secondary" loading={retry === 'sending'}
+          onClick={async () => {
+            if (retry === 'sending') return;
+            setRetry('sending');
+            try {
+              const response = await fetch(`/api/captures/${item.id}/retry`, { method: 'POST', redirect: 'error', mode: 'same-origin' });
+              if (response.status !== 204 && response.status !== 409) throw new Error();
+              setRetry('idle');
+              onRefresh();
+            } catch {
+              setRetry('error');
+            }
+          }}>Retry</Button>
+      )}
     </div>
   );
 }
@@ -55,6 +75,7 @@ const receiptId = () => document.documentElement.dataset.receipt;
 
 export function useCaptures() {
   const receipt = useSyncExternalStore(subscribe, receiptId, () => undefined);
+  const [revision, setRevision] = useState(0);
   const [view, setView] = useState<{ items: Capture[]; unavailable?: boolean }>({ items: [] });
   useEffect(() => {
     const id = receiptId();
@@ -74,7 +95,7 @@ export function useCaptures() {
         if (items.some(item => !item.capturedAt)) throw new Error();
         if (!signal.aborted) {
           setView({ items });
-          if (!id) timer = window.setTimeout(refresh, 30000);
+          if (!id || items.some(item => item.preview === 'pending')) timer = window.setTimeout(refresh, 30000);
         }
       } catch {
         if (!signal.aborted) setView({ items: [], unavailable: true });
@@ -92,8 +113,8 @@ export function useCaptures() {
       stop();
       document.removeEventListener('visibilitychange', visibilityChanged);
     };
-  }, []);
-  return { receipt, ...view };
+  }, [revision]);
+  return { receipt, ...view, refresh: () => setRevision(value => value + 1) };
 }
 
 async function readImage(path: string) {
@@ -108,7 +129,7 @@ async function readImage(path: string) {
   });
 }
 
-export function CaptureDetail({ item, unavailable }: { item?: Capture; unavailable?: boolean }) {
+export function CaptureDetail({ item, unavailable, onRefresh }: Refresh & { item?: Capture; unavailable?: boolean }) {
   const [why, setWhy] = useState('');
   const [status, setStatus] = useState<'idle' | 'preparing' | 'failed'>('idle');
   if (!item) return (
@@ -128,7 +149,7 @@ export function CaptureDetail({ item, unavailable }: { item?: Capture; unavailab
         <p>{credit} · Saved via {clients[item.via]} · <time dateTime={item.capturedAt}>{new Date(item.capturedAt).toLocaleDateString()}</time></p>
         <ArticleLinks source={source} topics={[]} />
       </div>
-      <CaptureCover item={item} detail />
+      <CaptureCover item={item} onRefresh={onRefresh} detail />
       <form className="capture-study" onSubmit={async event => {
         event.preventDefault();
         if (status === 'preparing') return;

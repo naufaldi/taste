@@ -79,6 +79,12 @@ export async function digest(value: string | Uint8Array<ArrayBuffer>) {
   return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', data)), b => b.toString(16).padStart(2, '0')).join('');
 }
 
+export function imageMatches(type: string, prefix: string) {
+  return (type === 'image/png' && prefix.startsWith('\x89PNG\r\n\x1a\n'))
+    || (type === 'image/jpeg' && prefix.startsWith('\xff\xd8\xff'))
+    || (type === 'image/webp' && prefix.startsWith('RIFF') && prefix.slice(8, 12) === 'WEBP');
+}
+
 function decode(file: z.infer<typeof image>) {
   let raw;
   try {
@@ -86,12 +92,7 @@ function decode(file: z.infer<typeof image>) {
   } catch {
     throw new Invalid();
   }
-  const valid = {
-    'image/png': raw.startsWith('\x89PNG\r\n\x1a\n'),
-    'image/jpeg': raw.startsWith('\xff\xd8\xff'),
-    'image/webp': raw.startsWith('RIFF') && raw.slice(8, 12) === 'WEBP',
-  };
-  if (!valid[file.contentType]) throw new Invalid();
+  if (!imageMatches(file.contentType, raw)) throw new Invalid();
   const bytes = new Uint8Array(raw.length);
   for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
   return bytes;
