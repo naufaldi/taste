@@ -37,10 +37,14 @@ export async function authenticate(request: Request, { DB }: Env): Promise<Clien
 export async function connect(request: Request, { DB }: Env) {
   const input = grant.safeParse(await readBody(request));
   if (!input.success) throw new Invalid();
+  return issueConnection(DB, input.data.via);
+}
+
+export async function issueConnection(DB: Env['DB'], via: z.infer<typeof grant>['via']) {
   const id = crypto.randomUUID();
   const token = crypto.randomUUID() + crypto.randomUUID();
   const expires = Date.now() + 90 * 86400000;
   await DB.prepare('INSERT INTO connections (id, digest, via, expires_at) VALUES (?, ?, ?, ?)')
-    .bind(id, await digest(token), input.data.via, expires).run();
+    .bind(id, await digest(token), via, expires).run();
   return { id, token, expiresAt: new Date(expires).toISOString() };
 }

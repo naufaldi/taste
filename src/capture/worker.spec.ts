@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash, randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { after, test } from 'node:test';
 import { build } from 'esbuild';
@@ -32,7 +33,7 @@ const mf = new Miniflare(convertV4MiniflareOptions({
 after(() => mf.dispose());
 const db = await mf.getD1Database('DB');
 const bucket = await mf.getR2Bucket('MEDIA');
-const sql = await readFile('migrations/0001_captures.sql', 'utf8');
+const sql = await readFile('migrations/0001_captures.sql', 'utf8') + await readFile('migrations/0002_chrome.sql', 'utf8');
 await db.batch(sql.split(';').filter(s => s.trim()).map(s => db.prepare(s)));
 await db.prepare('INSERT INTO owner VALUES (1, ?, ?, ?)').bind(issuer, 'taste', 'owner').run();
 
@@ -56,6 +57,41 @@ const connection = await grant('dots');
 const client = bearer(connection.token);
 const link = { requestId: 'retry', kind: 'url', pageUrl: 'https://example.org/' };
 accessContract(token => send('captures', bearer(token), link), connection.token);
+
+test('Chrome consent requires the owner, a fixed callback and one timely PKCE exchange', async () => {
+  const verifier = randomBytes(32).toString('base64url');
+  const challenge = createHash('sha256').update(verifier).digest('base64url');
+  const state = randomBytes(32).toString('base64url');
+  const path = `chrome/authorize?state=${state}&code_challenge=${challenge}&code_challenge_method=S256`;
+  assert.equal((await send(path, {})).status, 401);
+  assert.equal((await send(path, client, {})).status, 403);
+  assert.equal((await send(path, { ...owner, origin: 'https://example.org' }, {})).status, 403);
+  assert.equal((await send(path, { ...owner, 'cf-access-jwt-assertion': await signed('other') }, {})).status, 401);
+  assert.equal((await send(path.replace('S256', 'plain'), owner, {})).status, 400);
+  const manifest = JSON.parse(await readFile('extension/manifest.json', 'utf8'));
+  const extension = createHash('sha256').update(Buffer.from(manifest.key, 'base64')).digest('hex')
+    .slice(0, 32).replace(/./g, char => String.fromCharCode(97 + parseInt(char, 16)));
+  async function approve() {
+    const result = await mf.dispatchFetch(`${origin}/api/${path}&redirect_uri=https://example.org`, {
+      headers: owner, method: 'POST', redirect: 'manual',
+    });
+    assert.equal(result.status, 303);
+    const redirect = new URL(result.headers.get('location')!);
+    assert.equal(redirect.origin, `https://${extension}.chromiumapp.org`);
+    assert.equal(redirect.searchParams.get('state'), state);
+    return redirect.searchParams.get('code');
+  }
+  const code = await approve();
+  const exchange = (value: string | null, secret = verifier) => send('chrome/token', {}, { code: value, code_verifier: secret });
+  assert.equal((await exchange(code, state)).status, 401);
+  const results = await Promise.all([exchange(code), exchange(code)]);
+  assert.deepEqual(results.map(r => r.status).sort(), [201, 401]);
+  const grant = await results.find(r => r.status === 201)!.json() as { token: string };
+  assert.equal((await send('connection', bearer(grant.token))).status, 200);
+  const expired = await approve();
+  await db.prepare('UPDATE chrome_codes SET expires_at = 0').run();
+  assert.equal((await exchange(expired)).status, 401);
+});
 
 test('a private receipt opens only for the owner and never changes the public Index', async () => {
   const saved = await send('captures', client, { ...link, requestId: 'receipt', pageUrl: 'https://example.org/notebook' });
