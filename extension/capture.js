@@ -24,10 +24,12 @@ export async function save(pick, token, signIn, request = fetch) {
   if (response.status === 401) throw new ExpiredAccess();
   if (![200, 201].includes(response.status)) throw new Error('Save failed');
   const receipt = JSON.parse(await response.text().catch(interrupted));
+  const capture = /^[\w-]+$/.test(receipt.id) && receipt.url === `${taste}/captures/${receipt.id}`;
+  const study = pick.kind === 'url' && receipt.status === 'already_saved' &&
+    /^(blog|color|component|source|website)\/[\w-]+$/.test(receipt.id) && receipt.url === `${taste}/${receipt.id}/`;
   if (!['saved', 'version', 'already_saved'].includes(receipt.status) ||
       !Number.isSafeInteger(receipt.version) || receipt.version < 1 ||
-      typeof receipt.id !== 'string' || !/^[\w-]+$/.test(receipt.id) ||
-      receipt.url !== `${taste}/captures/${receipt.id}`) throw new Error('Invalid receipt');
+      typeof receipt.id !== 'string' || !(capture || study)) throw new Error('Invalid receipt');
   return receipt;
 }
 

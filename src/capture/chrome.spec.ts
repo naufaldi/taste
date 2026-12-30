@@ -5,6 +5,22 @@ import { save, source } from '../../extension/capture.js';
 const url = 'https://taste.naufaldi.com/captures/record';
 const receipt = { id: 'record', status: 'saved', version: 1, preview: 'ready', url };
 
+test('an existing study opens only at its matching Taste catalog path', async () => {
+  const study = {
+    ...receipt, status: 'already_saved', id: 'source/component-gallery',
+    url: 'https://taste.naufaldi.com/source/component-gallery/',
+  };
+  const open = (data: typeof study, kind = 'url') =>
+    save({ kind }, 'fixture', undefined, async () => Response.json(data));
+  assert.deepEqual(await open(study), study);
+  await assert.rejects(open(study, 'image'));
+  for (const invalid of [
+    { status: 'saved' }, { url: 'https://example.org/source/component-gallery/' },
+    { id: 'source/other' }, { id: 'api/connection', url: 'https://taste.naufaldi.com/api/connection/' },
+    { id: 'source/../admin', url: 'https://taste.naufaldi.com/source/../admin/' },
+  ]) await assert.rejects(open({ ...study, ...invalid }));
+});
+
 test('expired access prompts Chrome sign-in and retries only the original pick once', async () => {
   let prompts = 0;
   const pick = { requestId: 'one', kind: 'image' };
