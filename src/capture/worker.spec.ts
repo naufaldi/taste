@@ -1,0 +1,144 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { after, test } from 'node:test';
+import { build } from 'esbuild';
+import { exportJWK, generateKeyPair, SignJWT } from 'jose';
+import { convertV4MiniflareOptions, Miniflare } from 'miniflare';
+import { accessContract } from './access-contract.ts';
+
+const origin = 'https://taste.naufaldi.com';
+const issuer = 'https://fixture.cloudflareaccess.com';
+const { privateKey, publicKey } = await generateKeyPair('RS256');
+const jwk = await exportJWK(publicKey);
+const bundle = await build({
+  entryPoints: ['src/capture/worker.ts'], write: false, bundle: true, format: 'esm', platform: 'browser',
+});
+const mf = new Miniflare(convertV4MiniflareOptions({
+  modules: true, script: bundle.outputFiles[0].text, compatibilityDate: '2026-12-17',
+  d1Databases: ['DB'], r2Buckets: ['MEDIA'],
+  outboundService(request) {
+    assert.equal(request.url, `${issuer}/cdn-cgi/access/certs`);
+    return Response.json({ keys: [jwk] });
+  },
+}));
+after(() => mf.dispose());
+const db = await mf.getD1Database('DB');
+const bucket = await mf.getR2Bucket('MEDIA');
+const sql = await readFile('migrations/0001_captures.sql', 'utf8');
+await db.batch(sql.split(';').filter(s => s.trim()).map(s => db.prepare(s)));
+await db.prepare('INSERT INTO owner VALUES (1, ?, ?, ?)').bind(issuer, 'taste', 'owner').run();
+
+async function signed(subject = 'owner', audience = 'taste') {
+  return new SignJWT({}).setProtectedHeader({ alg: 'RS256' }).setSubject(subject)
+    .setIssuer(issuer).setAudience(audience).setExpirationTime('5m').sign(privateKey);
+}
+const owner = { 'cf-access-jwt-assertion': await signed(), origin };
+const bearer = (token?: string): Record<string, string> => token ? { authorization: `Bearer ${token}` } : {};
+const send = (path: string, headers: Record<string, string>, body?: unknown, method = body ? 'POST' : 'GET') =>
+  mf.dispatchFetch(`${origin}/api/${path}`, {
+    method, headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body),
+  });
+type Receipt = { id: string; status: string; url: string; preview: string; version: number };
+async function grant(via: string) {
+  const response = await send('connections', owner, { via });
+  assert.equal(response.status, 201);
+  return response.json() as Promise<{ id: string; token: string }>;
+}
+const connection = await grant('dots');
+const client = bearer(connection.token);
+const link = { requestId: 'retry', kind: 'url', pageUrl: 'https://example.org/' };
+accessContract(token => send('captures', bearer(token), link), connection.token);
+
+test('only the configured owner can issue grants; revocation is isolated', async () => {
+  for (const assertion of [await signed('other'), await signed('owner', 'other'), 'invalid']) {
+    assert.equal((await send('connections', { ...owner, 'cf-access-jwt-assertion': assertion }, { via: 'chrome' })).status, 401);
+  }
+  assert.equal((await send('connections', { ...owner, origin: 'https://example.org' }, { via: 'chrome' })).status, 403);
+  assert.equal((await send('connections', client, { via: 'chrome' })).status, 403);
+  const other = await grant('chrome');
+  assert.equal((await send(`connections/${other.id}`, owner, undefined, 'DELETE')).status, 204);
+  assert.equal((await send('captures', bearer(other.token), link)).status, 401);
+  assert.deepEqual(await (await send('connection', client)).json(), { via: 'dots', scopes: ['capture:create', 'capture:status'] });
+  const bot = await grant('grok-bot');
+  assert.equal((await send('connection', bearer(bot.token), undefined, 'DELETE')).status, 204);
+  assert.equal((await send('connection', bearer(bot.token))).status, 401);
+});
+
+test('pending URL survives a failed preview, keeps request identity and respects study and photo URLs', async () => {
+  const pick = { ...link, requestId: 'first', pageUrl: 'https://x.com/test/status/123/photo/2?utm_medium=x' };
+  const first = await send('captures', client, pick);
+  assert.equal(first.status, 201);
+  const receipt = await first.json() as Receipt;
+  assert.equal(receipt.preview, 'pending');
+  assert.equal(receipt.url, `${origin}/captures/${receipt.id}`);
+  const path = `captures/${receipt.id}`;
+  await db.prepare("UPDATE captures SET preview = 'failed' WHERE id = ?").bind(receipt.id).run();
+  const detail = await (await send(path, owner)).json() as { preview: string; via: string; pageUrl: string };
+  assert.equal(detail.preview, 'failed');
+  assert.equal(detail.pageUrl, 'https://x.com/test/status/123/photo/2');
+  assert.equal(detail.via, 'dots');
+  assert.deepEqual(await (await send(path, client)).json(), { id: receipt.id, preview: 'failed', version: 1 });
+  const unrelated = await grant('grok-bot');
+  assert.equal((await send(path, bearer(unrelated.token))).status, 404);
+  assert.deepEqual(await (await send('captures', client, pick)).json(), receipt);
+  assert.equal((await send('captures', client, { ...pick, title: 'changed' })).status, 409);
+  const duplicate = await (await send('captures', client, { ...pick, requestId: 'another', pageUrl: detail.pageUrl })).json() as Receipt;
+  assert.equal(duplicate.id, receipt.id);
+  assert.equal(duplicate.status, 'already_saved');
+  for (const suffix of ['3', '2?item=4']) {
+    const item = await send('captures', client, { ...link, pageUrl: `https://x.com/test/status/123/photo/${suffix}`, requestId: crypto.randomUUID() });
+    assert.equal(item.status, 201);
+  }
+  const study = await (await send('captures', client, { ...link, requestId: 'study', pageUrl: 'https://component.gallery/' })).json() as Receipt;
+  assert.equal(study.url, `${origin}/source/component-gallery/`);
+  assert.equal(study.status, 'already_saved');
+});
+
+test('concurrent picks, private media, preserved revisions and complete owner deletion', async () => {
+  const pixels = [
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=',
+  ];
+  const pick = (index: number) => ({
+    kind: 'image', requestId: crypto.randomUUID(), pageUrl: 'https://example.org/art',
+    mediaUrl: 'https://example.org/file.png', image: { contentType: 'image/png', base64: pixels[index] },
+  });
+  await db.prepare(`CREATE TRIGGER interrupt BEFORE INSERT ON captures BEGIN SELECT RAISE(ABORT, 'offline'); END`).run();
+  assert.equal((await send('captures', client, pick(0))).status, 503);
+  await db.prepare('DROP TRIGGER interrupt').run();
+  assert.equal((await bucket.list()).objects.length, 1);
+  await db.prepare('UPDATE pending_uploads SET expires_at = 0').run();
+  const simultaneous = await Promise.all([send('captures', client, pick(0)), send('captures', client, pick(0))]);
+  assert.deepEqual(simultaneous.map(r => r.status).sort(), [200, 201]);
+  const [a, b] = await Promise.all(simultaneous.map(r => r.json() as Promise<Receipt>));
+  assert.equal(a.id, b.id);
+  const changed = await (await send('captures', client, pick(1))).json() as Receipt;
+  assert.equal(changed.status, 'version');
+  assert.equal(changed.version, 2);
+  assert.notEqual(changed.id, a.id);
+  const { items } = await (await send('captures', owner)).json() as { items: { id: string }[] };
+  for (const [index, id] of [a.id, changed.id].entries()) {
+    assert.ok(items.some((item: { id: string }) => item.id === id));
+    const path = `captures/${id}/media`;
+    assert.equal((await send(path, {})).status, 401);
+    assert.equal((await send(path, client)).status, 403);
+    const media = await send(path, owner);
+    assert.equal(media.headers.get('cache-control'), 'private, no-store');
+    assert.equal(Buffer.from(await media.arrayBuffer()).toString('base64'), pixels[index]);
+  }
+  assert.equal((await send('captures', client)).status, 403);
+  assert.equal((await send(`captures/${a.id}`, client, undefined, 'DELETE')).status, 403);
+  assert.equal((await send(`captures/${a.id}`, owner, undefined, 'DELETE')).status, 204);
+  for (const id of [a.id, changed.id]) assert.equal((await send(`captures/${id}`, owner)).status, 404);
+  assert.equal((await bucket.list()).objects.length, 0);
+});
+
+test('untrusted fields, local targets and spoofed files cannot create records', async () => {
+  const before = await db.prepare('SELECT count(*) AS n FROM captures').first();
+  for (const fields of [
+    { why: 'publish' }, { via: 'owner' }, { pageUrl: 'http://127.1' },
+    { pageUrl: 'http://[::ffff:127.0.0.1]' }, { pageUrl: 'file:///tmp/test' },
+    { kind: 'image', image: { contentType: 'image/jpeg', base64: 'dGVzdA==' } },
+  ]) assert.equal((await send('captures', client, { ...link, ...fields, requestId: crypto.randomUUID() })).status, 400);
+  assert.deepEqual(await db.prepare('SELECT count(*) AS n FROM captures').first(), before);
+});
