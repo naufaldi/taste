@@ -1,4 +1,4 @@
-import { readImage, save, source } from './capture.js';
+import { post, readImage, save, source } from './capture.js';
 import { signIn } from './sign-in.js';
 
 const restricted = chrome.storage.local.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' });
@@ -29,7 +29,7 @@ async function pickImage({ pageUrl, linkUrl, srcUrl, frameId }, tab) {
     if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) throw new Error('Unsupported URL');
   }
   let nearby = [];
-  if (/(^|\.)(x|twitter)\.com$/.test(new URL(pageUrl).hostname) && !source(pageUrl, linkUrl).pageUrl.includes('/photo/')) {
+  if (/(^|\.)(x|twitter)\.com$/.test(new URL(pageUrl).hostname) && !post(linkUrl)) {
     const [result] = await chrome.scripting.executeScript({
       target: { tabId: tab.id, frameIds: [frameId ?? 0] }, func: surroundingLinks, args: [srcUrl],
     }).catch(() => []);

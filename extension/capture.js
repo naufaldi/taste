@@ -19,7 +19,7 @@ export async function save(pick, token, signIn, request = fetch) {
 
 const isX = url => /^(?:(?:www|mobile)\.)?(?:x|twitter)\.com$/i.test(url.hostname);
 
-function post(value) {
+export function post(value) {
   const url = URL.parse(value);
   if (!url || !isX(url)) return;
   const match = /^\/(\w{1,15})\/status\/(\d+)(?:\/photo\/([1-4]))?\/?$/.exec(url.pathname);

@@ -47,3 +47,30 @@ test('a repeated rejection, server error or invalid receipt cannot confirm a sav
     assert.equal(prompts, status === 401 ? 1 : 0);
   }
 });
+
+test('an unlinked image inside a quoted post outranks the host photo page', async t => {
+  const pageUrl = 'https://x.com/host/status/21/photo/1';
+  const srcUrl = 'https://pbs.twimg.com/selected.png';
+  const artist = 'https://x.com/artist/status/42';
+  let onClick!: (info: object, tab: object) => Promise<void>;
+  const picks: { pageUrl: string; credit: { handle: string } }[] = [];
+  const noop = async () => {};
+  Object.assign(globalThis, { chrome: {
+    runtime: { onInstalled: { addListener: noop }, onMessage: { addListener: noop } },
+    contextMenus: { onClicked: { addListener(listener: typeof onClick) { onClick = listener; } } },
+    storage: { local: { setAccessLevel: noop, get: () => ({ token: 'fixture' }) }, session: { set: noop } },
+    scripting: { executeScript: async () => [{ result: [artist] }] },
+    action: { setTitle: noop, openPopup: noop },
+  } });
+  t.after(() => { Reflect.deleteProperty(globalThis, 'chrome'); });
+  t.mock.method(globalThis, 'fetch', async (target: string, init: RequestInit) => {
+    if (target === srcUrl) return new Response('fixture', { headers: { 'Content-Type': 'image/png' } });
+    picks.push(JSON.parse(String(init.body)));
+    return Response.json(receipt, { status: 201 });
+  });
+  await import('../../extension/background.js');
+  await onClick({ menuItemId: 'image', pageUrl, srcUrl }, { id: 3 });
+  assert.equal(picks.length, 1);
+  assert.equal(picks[0].pageUrl, artist);
+  assert.equal(picks[0].credit.handle, '@artist');
+});
