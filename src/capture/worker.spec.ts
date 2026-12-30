@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { after, test } from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 import { build } from 'esbuild';
 import { exportJWK, generateKeyPair, SignJWT } from 'jose';
 import { convertV4MiniflareOptions, Miniflare } from 'miniflare';
@@ -12,11 +13,26 @@ const issuer = 'https://fixture.cloudflareaccess.com';
 const { privateKey, publicKey } = await generateKeyPair('RS256');
 const jwk = await exportJWK(publicKey);
 const bundle = await build({
-  entryPoints: ['src/capture/worker.ts'], write: false, bundle: true, format: 'esm', platform: 'browser',
+  stdin: { resolveDir: process.cwd(), contents: `
+    import worker from './src/capture/worker.ts';
+    export default { ...worker, async fetch(request, env, context) {
+      if (new URL(request.url).pathname === '/tick') {
+        await worker.scheduled?.({}, env, context);
+        return new Response(null);
+      }
+      return worker.fetch(request, env, context);
+    } };
+  ` }, define: { PUBLIC_EDGE_PREVIEWS: 'true' }, write: false, bundle: true, format: 'esm', platform: 'browser',
 });
+const sources = new Map<string, () => Response | Promise<Response>>();
+const visits: { url: string; headers: Pick<Headers, 'get'> }[] = [];
+const photo = await readFile('public/thumbs/text-reveal.webp');
+sources.set('https://example.org/photo', () => new Response(photo, { headers: { 'Content-Type': 'image/webp' } }));
 const mf = new Miniflare(convertV4MiniflareOptions({
   modules: true, script: bundle.outputFiles[0].text, compatibilityDate: '2026-12-17',
   d1Databases: ['DB'], r2Buckets: ['MEDIA'],
+  queueProducers: { PREVIEWS: 'previews' },
+  queueConsumers: { previews: { maxBatchSize: 1, maxBatchTimeout: 0 } },
   serviceBindings: {
     ASSETS: request => {
       assert.equal(new URL(request.url).pathname, '/');
@@ -26,14 +42,16 @@ const mf = new Miniflare(convertV4MiniflareOptions({
     },
   },
   outboundService(request) {
-    assert.equal(request.url, `${issuer}/cdn-cgi/access/certs`);
-    return Response.json({ keys: [jwk] });
+    if (request.url === `${issuer}/cdn-cgi/access/certs`) return Response.json({ keys: [jwk] });
+    visits.push(request);
+    return sources.get(request.url)?.() ?? new Response(null, { status: 403 });
   },
 }));
 after(() => mf.dispose());
 const db = await mf.getD1Database('DB');
 const bucket = await mf.getR2Bucket('MEDIA');
-const sql = await readFile('migrations/0001_captures.sql', 'utf8') + await readFile('migrations/0002_chrome.sql', 'utf8');
+const sql = await readFile('migrations/0001_captures.sql', 'utf8') + await readFile('migrations/0002_chrome.sql', 'utf8')
+  + await readFile('migrations/0003_previews.sql', 'utf8');
 await db.batch(sql.split(';').filter(s => s.trim()).map(s => db.prepare(s)));
 await db.prepare('INSERT INTO owner VALUES (1, ?, ?, ?)').bind(issuer, 'taste', 'owner').run();
 
@@ -56,6 +74,123 @@ async function grant(via: string) {
 const connection = await grant('dots');
 const client = bearer(connection.token);
 const link = { requestId: 'retry', kind: 'url', pageUrl: 'https://example.org/' };
+
+const tick = () => mf.dispatchFetch(`${origin}/tick`);
+async function waitForPreview(id: string, expected: string, attempts = 1) {
+  for (let i = 0; i < 80; i++) {
+    const item = await (await send(`captures/${id}`, owner)).json() as Receipt & {
+      pageUrl: string; previewAttempts: number; previewReason: string;
+    };
+    if (item.preview === expected && item.previewAttempts === attempts && item.previewReason !== 'interrupted') return item;
+    await delay(25);
+  }
+  assert.fail(`Preview did not reach ${expected}`);
+}
+
+test('a saved link returns pending before the queue stores a private preview on the same record', async () => {
+  const pageUrl = 'https://example.org/design';
+  sources.set(pageUrl, () => new Response('<meta property="og:image" content="/photo">', {
+    headers: { 'Content-Type': 'text/html' },
+  }));
+  const saved = await send('captures', client, { ...link, pageUrl, requestId: 'preview' });
+  const { id, preview } = await saved.json() as Receipt;
+  assert.equal(preview, 'pending');
+  assert.equal(visits.length, 0);
+  await tick();
+  assert.equal((await waitForPreview(id, 'ready')).pageUrl, pageUrl);
+  assert.deepEqual(visits.map(r => r.url), [pageUrl, 'https://example.org/photo']);
+  for (const request of visits) for (const key of ['authorization', 'cookie', 'cf-access-jwt-assertion']) {
+    assert.equal(request.headers.get(key), null);
+  }
+  const path = `captures/${id}/media`;
+  assert.equal((await send(path, client)).status, 403);
+  assert.deepEqual(Buffer.from(await (await send(path, owner)).arrayBuffer()), photo);
+  await send(`captures/${id}`, owner, undefined, 'DELETE');
+  assert.equal((await bucket.list()).objects.length, 0);
+});
+
+async function addSource(name: string, respond: () => Response | Promise<Response>) {
+  const pageUrl = `https://example.org/${name}`;
+  sources.set(pageUrl, respond);
+  const saved = await send('captures', owner, { ...link, pageUrl, requestId: name });
+  assert.equal(saved.status, 201);
+  return saved.json() as Promise<Receipt>;
+}
+
+test('refusals, private redirects and unsafe social images stop without a second request', async () => {
+  const html = (body: string) => new Response(body, { headers: { 'content-type': 'text/html' } });
+  const cases = [
+    () => new Response(null, { status: 403 }),
+    () => new Response(null, { status: 530 }),
+    () => Response.redirect('https://[::ffff:127.0.0.1]/'),
+    () => Response.redirect('http://169.254.169.254/'),
+    () => html('<meta property="og:image" content="//host.local/image">'),
+    () => html('<meta property="og:image" content="https://user:pass@example.org/">'),
+    () => html('<meta property="og:image" content="/photo"><input type="password">'),
+    () => new Response('<svg/>', { headers: { 'content-type': 'image/png' } }),
+    () => new Response(new Uint8Array(524289), { headers: { 'content-type': 'text/html' } }),
+  ];
+  const start = visits.length;
+  const records = await Promise.all(cases.map((respond, i) => addSource(`blocked-${i}`, respond)));
+  await tick();
+  for (const { id } of records) {
+    const item = await waitForPreview(id, 'blocked');
+    assert.ok(item.previewReason);
+    assert.equal((await send(`captures/${id}/retry`, owner, {})).status, 409);
+  }
+  assert.equal(visits.length - start, cases.length);
+});
+
+test('three transient failures leave the link usable and only the owner can start a new cycle', async () => {
+  let calls = 0;
+  const { id } = await addSource('busy', () => {
+    calls++;
+    return new Response(null, { status: 503 });
+  });
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    await db.prepare('UPDATE captures SET preview_due = 0 WHERE id = ?').bind(id).run();
+    await tick();
+    const item = await waitForPreview(id, attempt === 3 ? 'failed' : 'pending', attempt);
+    assert.equal(item.pageUrl, 'https://example.org/busy');
+  }
+  await tick();
+  assert.equal(calls, 3);
+  const path = `captures/${id}/retry`;
+  assert.equal((await send(path, client, {})).status, 403);
+  assert.equal((await send(path, { ...owner, origin: 'https://example.org' }, {})).status, 403);
+  assert.equal((await send(path, owner, {})).status, 204);
+  assert.equal((await send(path, owner, {})).status, 409);
+  sources.set('https://example.org/busy', () => Response.redirect('https://example.org/photo'));
+  await tick();
+  await waitForPreview(id, 'ready');
+  await send(`captures/${id}`, owner, undefined, 'DELETE');
+});
+
+test('a duplicate delivery and deletion during a fetch leave no record or orphan preview', { timeout: 5000 }, async () => {
+  const started = Promise.withResolvers<void>();
+  const resume = Promise.withResolvers<void>();
+  let calls = 0;
+  const { id } = await addSource('slow', async () => {
+    calls++;
+    started.resolve();
+    await resume.promise;
+    return new Response(photo, { headers: { 'content-type': 'image/webp' } });
+  });
+  await db.prepare("UPDATE captures SET preview_ticket = 'duplicate' WHERE id = ?").bind(id).run();
+  const producer = await mf.getQueueProducer('PREVIEWS');
+  const body = { id, ticket: 'duplicate' };
+  await producer.sendBatch([{ body }, { body }]);
+  await started.promise;
+  assert.equal((await send(`captures/${id}`, owner, undefined, 'DELETE')).status, 204);
+  resume.resolve();
+  const barrier = await addSource('end', () => new Response(null, { status: 403 }));
+  await tick();
+  await waitForPreview(barrier.id, 'blocked');
+  assert.equal(calls, 1);
+  assert.equal((await send(`captures/${id}`, owner)).status, 404);
+  assert.equal((await bucket.list()).objects.length, 0);
+});
+
 accessContract(token => send('captures', bearer(token), link), connection.token);
 
 test('Chrome consent requires the owner, a fixed callback and one timely PKCE exchange', async () => {
