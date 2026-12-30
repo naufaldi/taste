@@ -27,7 +27,7 @@ async function stage(env: Env, id: string, bytes: Uint8Array, now: number) {
 
 export async function save(env: Env, client: Client, body: unknown) {
   const input = await parseCapture(body);
-  const { DB, MEDIA } = env;
+  const { DB } = env;
   const { requestId, fingerprint, subject, hash } = input;
   const study = input.url && studies.get(input.url);
   const id = crypto.randomUUID();
