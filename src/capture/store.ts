@@ -66,7 +66,7 @@ export async function save(env: Env, client: Client, body: unknown) {
   if (!receipt) throw new Invalid(409);
   if (receipt.digest !== fingerprint) throw new Invalid(409);
   const { capture_id, version, status, preview } = receipt;
-  const url = `${origin}/${study ? `${study}/` : `captures/${capture_id}`}`;
+  const url = capture_id.includes('/') ? `${origin}/${capture_id}/` : `${origin}/captures/${capture_id}`;
   return { created: capture_id === id, receipt: { id: capture_id, version, status, preview, url } };
 }
 

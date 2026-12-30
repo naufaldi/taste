@@ -94,6 +94,18 @@ test('pending URL survives a failed preview, keeps request identity and respects
   assert.equal(study.status, 'already_saved');
 });
 
+test('replay keeps the destination from before a study catalog change', async () => {
+  const pick = { ...link, requestId: 'catalog', pageUrl: 'https://component.gallery/' };
+  await send('captures', client, pick);
+  const oldId = crypto.randomUUID();
+  await db.prepare(`UPDATE receipts SET capture_id = ?, status = 'saved', preview = 'pending'
+    WHERE request_id = 'catalog'`).bind(oldId).run();
+  const retry = await send('captures', client, pick);
+  assert.deepEqual(await retry.json(), {
+    id: oldId, status: 'saved', version: 1, preview: 'pending', url: `${origin}/captures/${oldId}`,
+  });
+});
+
 test('concurrent picks, private media, preserved revisions and complete owner deletion', async () => {
   const pixels = [
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
