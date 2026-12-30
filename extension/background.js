@@ -1,13 +1,20 @@
 import { post, readImage, save, source } from './capture.js';
 import { signIn } from './sign-in.js';
+import { screenshot } from './screenshot.js';
 
 const restricted = chrome.storage.local.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' });
 
 chrome.runtime.onInstalled.addListener(() => {
-  chrome.contextMenus.create({
-    id: 'image', title: 'Save to Taste', contexts: ['image'],
-    documentUrlPatterns: ['https://*/*', 'http://*/*'],
-  });
+  for (const [id, title] of [
+    ['image', 'Save to Taste'],
+    ['viewport', 'Save visible area to Taste'],
+    ['region', 'Save region to Taste'],
+  ]) {
+    chrome.contextMenus.create({
+      id, title, contexts: [id === 'image' ? 'image' : 'page'],
+      documentUrlPatterns: ['https://*/*', 'http://*/*'],
+    });
+  }
 });
 
 function surroundingLinks(srcUrl) {
@@ -60,17 +67,21 @@ chrome.runtime.onMessage.addListener((message, sender) => {
 });
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
-  if (info.menuItemId !== 'image') return;
+  const kind = info.menuItemId;
+  if (!['image', 'viewport', 'region'].includes(kind)) return;
   try {
     await restricted;
+    const capture = kind === 'image' ? null : await screenshot(kind, info.pageUrl, tab);
+    if (kind !== 'image' && !capture) return;
     await chrome.storage.session.set({ result: { message: 'Waiting to send' } });
-    const pick = await pickImage(info, tab);
+    const pick = capture ?? await pickImage(info, tab);
     const { token } = await chrome.storage.local.get('token');
     const result = await save(pick, token, connect);
     const message = result.status === 'already_saved' ? 'Already saved'
       : result.status === 'version' ? `Saved as version ${result.version}` : 'Saved';
     await show(message, result.url);
   } catch {
-    await show('Couldn’t save this image. Right-click it to try again.');
+    await show(kind === 'image' ? 'Couldn’t save this image. Right-click it to try again.'
+      : 'Couldn’t capture this page. Right-click to try again.');
   }
 });

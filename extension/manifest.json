@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Save to Taste",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minimum_chrome_version": "130",
-  "description": "Save a selected image and its source to your private Taste library.",
+  "description": "Save an image, visible page or selected region and its source to your private Taste library.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuYLKs0REmDi190naiT4QgE4kcbIWfSQsRj4vojgfa43coHOJAAiIPrsIWCDEf4itzh3Uw9stbi29krqIRhG9y7vqcmTaRfkO11f9Ft+H7MH8DLoE66KIs8tdaB1ggnc7grShRUWbeAoALVJDSANhvgfJehCcYIOC8QmgrO9g6ZlJ3GNUdpvwqEl7PRC/AMPVzXS5e9k8Y56yU5fhQnKV4MRxqpDMxyClDFVkSs6qiIJdDPgsoQnjZ5I6R+g+r22kvGJoZoRvN0zI6dtvKEIjSqXie/UpmxtbY/gDT5/McM0v+Fb2E8wbHKhb6KBclRaHCinnh7OrRaTB8QP9i3haIQIDAQAB",
   "permissions": ["activeTab", "contextMenus", "identity", "scripting", "storage"],
   "host_permissions": ["https://taste.naufaldi.com/*", "https://pbs.twimg.com/*"],

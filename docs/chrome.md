@@ -1,4 +1,4 @@
-# Save an image from Chrome
+# Save images and screenshots from Chrome
 
 This is an unpacked extension for one owner. It requires the capture Worker and Access configuration below. Loading the extension does not deploy them.
 
@@ -6,7 +6,14 @@ This is an unpacked extension for one owner. It requires the capture Worker and 
 2. Open **Save to Taste** from Extensions and choose **Sign in to Taste**, or right-click an image and choose **Save to Taste**. Complete Taste’s owner sign-in and choose **Connect Chrome**. Close the window to cancel.
 3. Right-click a PNG, JPEG or WebP and choose **Save to Taste**. Chrome shows the receipt with **Open in Taste**. The extension button also shows the last result in this browser session. A repeat says **Already saved**. A changed version gets a version number.
 
-The extension sends one image, its media URL and the page address. On X it prefers the clicked photo’s permalink and handle, then an unambiguous surrounding post, then the post page. Without a match, it leaves credit empty. It does not read bookmarks or monitor browsing.
+For screenshots, right-click the page background and open **Save to Taste**:
+
+- **Save visible area to Taste** saves the active tab’s viewport, not the browser controls or content below the fold.
+- **Save region to Taste** lets you drag in either direction. Release to save, or press Escape to cancel. Chrome removes the overlay and crops the PNG locally. Only the crop goes to Taste.
+
+Both save the page address, viewport size, pixel ratio and scroll position. Regions also record the rectangle. Changing the pixels at the same address and geometry creates a version. Moving the rectangle creates a separate save. Stay on the same page without scrolling or resizing until capture finishes. Chrome limits captures to two per second. If capture fails, wait a moment and try again.
+
+For a clicked image the extension sends one image, its media URL and the page address. On X it prefers the clicked photo’s permalink and handle, then an unambiguous surrounding post, then the post page. Without a match, it leaves credit empty. It does not read bookmarks or monitor browsing.
 
 Only Taste and X’s image CDN have standing host permissions. The menu gesture grants temporary access to the active site. Image downloads omit credentials and reject redirects. Other CDNs must allow the request. Inaccessible, unsupported or oversized images fail without a substitute screenshot. Retry by right-clicking again. On expired access Chrome prompts to reconnect and retries the same pick once. There is no persistent offline queue.
 
