@@ -1,6 +1,8 @@
 # Private capture API
 
-The public archive stays static. The Worker handles `/api/*` before assets and forwards everything else to Astro's `dist`. Captures never enter the build, sitemap or a public bucket.
+The public archive stays static. The Worker handles `/api/*` and `/captures/*` before assets and forwards everything else to Astro's `dist`. Captures never enter the build, sitemap or a public bucket.
+
+Keep `/` public. Configure Access for `/captures/*` and the owner's `/api/*` requests with the same Taste application and session. A signed-in owner's Index reads the paginated list at load, on return to the tab and every 30 seconds while visible. A denied request or sign-in redirect leaves only the public studies. Receipt links (`/captures/:id`) require owner access, reuse the Index shell without caching it, and read the matching metadata and media through the same authenticated API. The browser never needs a connector token. “Add why” marks an unwritten note; this view is read-only.
 
 ## Running locally
 
@@ -45,4 +47,4 @@ Each gesture needs a unique `requestId` (1–128 letters, digits, `_`, `.`, `:`,
 
 The receipt is `{id, url, status, version, preview}`. A new record returns 201 and `saved` or `version`. A repeat pick returns 200 and `already_saved`. Retrying the same normalized request on the same connection within 30 days returns 200 and the original receipt, even if preview status changed. Different content with the same request ID conflicts. Use the status endpoint for current state. New record links target the separately implemented owner page `/captures/:id`.
 
-D1 batches serialize version assignment and receipt creation. R2 uploads use independent random keys. A losing duplicate discards its upload; an interrupted upload remains private and is reclaimed on subsequent media saves after an hour (up to ten at a time). Monitor `pending_uploads` for stalled cleanup and retry interrupted deletions by ID. Preview generation, page fingerprinting and the owner UI are separate slices.
+D1 batches serialize version assignment and receipt creation. R2 uploads use independent random keys. A losing duplicate discards its upload; an interrupted upload remains private and is reclaimed on subsequent media saves after an hour (up to ten at a time). Monitor `pending_uploads` for stalled cleanup and retry interrupted deletions by ID. Preview generation and page fingerprinting are separate slices.
