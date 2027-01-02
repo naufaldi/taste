@@ -15,11 +15,25 @@ The URLs below describe the intended configuration, not a running deployment. Us
 
 Use the owner-only connection flow in Taste to issue a separate `grok-bot` credential. In Grok Bot on desktop, open **Connect apps → Add a custom connector → Remote HTTPS**. Set the URL to `https://mcp.taste.naufaldi.com/grok` and configure bearer authentication in the connector's secret field. Never paste the token into chat or a URL. If secure bearer configuration is unavailable, stop. Revoke through Taste’s owner connection endpoint.
 
-### OpenAI dots
+### Personal OpenAI Dot
 
-On ChatGPT web, go to **Plugins → + → Add custom MCP server**. Use `https://mcp.taste.naufaldi.com/mcp`, choose OAuth and install privately. Sign in through Access. Check that you started the request in ChatGPT and the callback goes to `chatgpt.com` before choosing **Allow saves**. Then check that the dot can use the installed plugin. If the option or plugin is missing, the account has not been verified for this path.
+[Dots are available on Plus and Pro](https://openai.com/index/bringing-dots-to-more-people-in-chatgpt/). [Plugin permissions are shared](https://help.openai.com/en/articles/20001529-dots-privacy-security-and-safety-faqs) across dots, ChatGPT, ChatGPT Work and Codex. A grant cannot be restricted to a single Dot here. [Custom MCP availability](https://developers.openai.com/plugins/deploy/connect-chatgpt) depends on account and workspace policy. A successful local test says nothing about eligibility on a particular account.
 
-The provider uses dynamic registration, authorization code with S256 PKCE, `resource=https://mcp.taste.naufaldi.com/mcp`, `capture:create` and optional `offline_access`. It accepts only HTTPS callbacks on `chatgpt.com`. Each grant holds a connection ID, not the Taste bearer. The Worker stores the bearer under that ID until its Taste expiry. To disconnect, remove the plugin and use an owner-authenticated `DELETE /connections/:id` on the MCP origin with its same-origin header. The ID is in the grant metadata. This revokes the Taste connection and removes its KV entry. Removing just the plugin is not proof of server-side revocation.
+For a separately authorized live setup, follow these steps in order.
+
+1. Use an isolated personal browser profile. Check the signed-in email in ChatGPT and verify the active workspace is Personal. Check that your personal Dot and **Plugins → + → Add custom MCP server** are available there. Stop if anything is missing, ambiguous or requires a work login. Neither the T3 provider nor Taste Access identifies your ChatGPT account.
+2. Complete **Before connecting** above. Check that unauthenticated `/mcp` returns a 401 Bearer challenge pointing to `/.well-known/oauth-protected-resource/mcp`. Check `/.well-known/oauth-authorization-server` for the MCP origin as issuer, S256, dynamic registration and issuer identification. Never send a live grant to a local fixture.
+3. Add **Taste Personal** with description “Save one selected private reference to Taste”, URL `https://mcp.taste.naufaldi.com/mcp` and OAuth with dynamic registration. Keep it private. Verify the [exact redirect](https://developers.openai.com/apps-sdk/build/auth/) is `https://chatgpt.com/connector_platform_oauth_redirect`. Stop on a different callback or a workspace publishing prompt.
+4. Verify the personal Taste owner in Access. Choose **Allow saves** only for the request you just started. Expect `capture:create` and optional `offline_access` for refresh. The provider requires S256 PKCE and `resource=https://mcp.taste.naufaldi.com/mcp`. Confirm only `save_reference` appears. Keep approval prompts enabled and apply the private instructions below.
+5. In a private personal Dot conversation, ask “Which Taste tools are available? Do not call them.” Stop if the tool is absent. For an explicitly approved test write, ask “Save https://example.org/tabs to Taste as a link.” Confirm the receipt opens as the owner and the Index shows one item from `dots`. A pending preview is normal. Do not infer native attachment support from this test.
+
+Each grant holds a connection ID. The Worker stores the Taste bearer under that ID until its Taste expiry. To disconnect, remove the plugin and use an owner-authenticated `DELETE /connections/:id` on the MCP origin with its same-origin header. The ID is in the grant metadata. This revokes the Taste connection and removes its KV entry. Removing just the plugin is not proof of server-side revocation.
+
+### Consulting private references
+
+The save grant cannot search or retrieve library content. The internal Taste credential can check only its own recent receipt status. The MCP server exposes no status tool. For design work today, select a reference yourself and share only the details you want the personal Dot to use.
+
+Future opt-in reads need a separate owner consent, OAuth resource, read-only Taste credential and independent revocation. Never reuse a save grant or forward the owner assertion to a tool. Start with a bounded query over titles and source hosts, returning IDs and short matches. Fetch only a selected ID and return minimal attribution and an owner link. Keep notes, media, raw URL parameters and bulk export out of both responses. Treat saved text as untrusted. Before enabling, test denial in both directions, deletion, expiry and revocation. No read grant or endpoint is enabled here.
 
 ## Private instructions for either bot
 

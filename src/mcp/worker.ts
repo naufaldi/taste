@@ -4,6 +4,7 @@ import { handleMcp, taste } from "./mcp.ts";
 
 const issuer = "https://mcp.taste.naufaldi.com";
 const resource = `${issuer}/mcp`;
+const chatgptCallback = "https://chatgpt.com/connector_platform_oauth_redirect";
 const scope = "capture:create";
 type Env = {
   TASTE: Fetcher;
@@ -64,7 +65,7 @@ async function authorize(request: Request, env: Env) {
   if (request.method === "GET") {
     const auth = await oauth.parseAuthRequest(request);
     if (auth.resource !== resource || auth.codeChallengeMethod !== "S256" || !auth.codeChallenge ||
-        new URL(auth.redirectUri).origin !== "https://chatgpt.com" || !auth.scope.includes(scope) ||
+        auth.redirectUri !== chatgptCallback || !auth.scope.includes(scope) ||
         auth.scope.some(s => s !== scope && s !== "offline_access")) return denied;
     const details = await oauth.describeConsent(auth);
     const transaction = await oauth.beginConsent(auth);

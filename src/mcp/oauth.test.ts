@@ -51,9 +51,18 @@ test("both MCP routes save private picks in workerd, with OAuth consent and revo
   assert.match(challenge.headers.get("WWW-Authenticate") ?? "", /oauth-protected-resource\/mcp/);
   const metadata = await send("/.well-known/oauth-protected-resource/mcp");
   assert.equal(z.object({ resource: z.string() }).parse(await metadata.json()).resource, resource);
+  const discovery = await send("/.well-known/oauth-authorization-server");
+  const config = z.object({
+    issuer: z.literal(issuer), registration_endpoint: z.literal(issuer + "/register"),
+    authorization_response_iss_parameter_supported: z.literal(true),
+    code_challenge_methods_supported: z.array(z.string()), scopes_supported: z.array(z.string()),
+  }).parse(await discovery.json());
+  assert.ok(config.code_challenge_methods_supported.includes("S256"));
+  assert.deepEqual(config.scopes_supported, ["capture:create", "offline_access"]);
+  const unrelated = "https://chatgpt.com/other";
   const registration = await send("/register", {
     method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ client_name: "Private client", redirect_uris: [redirect], token_endpoint_auth_method: "none", grant_types: ["authorization_code", "refresh_token"] }),
+    body: JSON.stringify({ client_name: "Private client", redirect_uris: [redirect, unrelated], token_endpoint_auth_method: "none", grant_types: ["authorization_code", "refresh_token"] }),
   });
   assert.equal(registration.status, 201);
   const { client_id } = z.object({ client_id: z.string() }).parse(await registration.json());
@@ -64,6 +73,11 @@ test("both MCP routes save private picks in workerd, with OAuth consent and revo
   });
   const path = `/authorize?${params}`;
   assert.equal((await send(path)).status, 403);
+  for (const fields of [{ redirect_uri: unrelated }, { scope: "capture:create capture:read" }]) {
+    const denied = new URLSearchParams(params);
+    for (const [key, value] of Object.entries(fields)) denied.set(key, value);
+    assert.ok([400, 403].includes((await send(`/authorize?${denied}`, { headers: owner })).status));
+  }
   const wrong = await send(path.replace(encodeURIComponent(resource), encodeURIComponent("https://other.invalid/mcp")), { headers: owner });
   assert.ok([400, 403].includes(wrong.status));
   async function decide(decision: string) {
@@ -91,7 +105,8 @@ test("both MCP routes save private picks in workerd, with OAuth consent and revo
   const id = await db.prepare("SELECT id FROM connections WHERE via = 'dots'").first<string>("id");
   assert.ok(id);
   const destination = new URL(grant.headers.get("Location")!);
-  assert.equal(destination.origin, "https://chatgpt.com");
+  assert.equal(destination.origin + destination.pathname, redirect);
+  assert.equal(destination.searchParams.get("iss"), issuer);
   const tokens = await send("/token", {
     method: "POST", body: new URLSearchParams({
       grant_type: "authorization_code", client_id, resource, redirect_uri: redirect,
@@ -112,8 +127,9 @@ test("both MCP routes save private picks in workerd, with OAuth consent and revo
   assert.equal((await discover(internal)).status, 401);
   const tools = await discover(result.access_token);
   assert.equal(tools.status, 200);
-  const listed = z.object({ result: z.object({ tools: z.array(z.object({ name: z.string() })) }) }).parse(await tools.json());
+  const listed = z.object({ result: z.object({ tools: z.array(z.object({ name: z.string(), _meta: z.object({ securitySchemes: z.unknown() }) })) }) }).parse(await tools.json());
   assert.deepEqual(listed.result.tools.map(tool => tool.name), ["save_reference"]);
+  assert.deepEqual(listed.result.tools[0]._meta.securitySchemes, [{ type: "oauth2", scopes: ["capture:create"] }]);
   async function connect(path: string, token: string) {
     const client = new Client({ name: "local-sdk", version: "1" });
     t.after(() => client.close());
@@ -141,6 +157,23 @@ test("both MCP routes save private picks in workerd, with OAuth consent and revo
   assert.equal(picked?.preview, "pending");
   assert.equal(picked?.url, `${origin}/captures/${picked?.id}`);
   assert.deepEqual(await call({ ...args, pick: 2 }), picked);
+  const privateRead = (path: string) => mf.dispatchFetch(`${origin}/api/captures${path}`, {
+    headers: { Authorization: `Bearer ${internal}` },
+  });
+  assert.equal((await privateRead("")).status, 403);
+  assert.equal((await privateRead(`/${picked?.id}/media`)).status, 403);
+  assert.deepEqual(await (await privateRead(`/${picked?.id}`)).json(), {
+    id: picked?.id, version: picked?.version, preview: "pending",
+  });
+  const refresh = await send("/token", {
+    method: "POST", body: new URLSearchParams({
+      grant_type: "refresh_token", client_id, resource, refresh_token: result.refresh_token,
+    }),
+  });
+  assert.equal(refresh.status, 200);
+  const refreshed = z.object({ access_token: z.string() }).parse(await refresh.json());
+  const retry = await connect("/mcp", refreshed.access_token);
+  assert.deepEqual(await retry({ ...args, pick: 2 }), picked);
   await db.prepare("UPDATE captures SET preview = 'failed' WHERE id = ?").bind(picked?.id).run();
   const items = z.object({ items: z.array(z.object({ id: z.string(), pageUrl: z.string(), preview: z.string(), via: z.string() })) });
   assert.deepEqual(items.parse(await (await read("")).json()).items, [
@@ -172,4 +205,5 @@ test("both MCP routes save private picks in workerd, with OAuth consent and revo
   assert.equal(await vault.get(id), null);
   assert.equal(await db.prepare("SELECT id FROM connections WHERE via = 'dots'").first(), null);
   assert.equal((await discover(result.access_token)).status, 401);
+  assert.equal((await discover(refreshed.access_token)).status, 401);
 });
